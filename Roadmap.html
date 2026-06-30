@@ -1,0 +1,882 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Fashion Ecommerce Roadmap</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&family=Space+Grotesk:wght@400;500;600;700&family=Cairo:wght@300;400;500;600;700;800&display=swap');
+
+  :root {
+    --bg-primary: #0a0a0a;
+    --bg-secondary: #111111;
+    --bg-card: #161616;
+    --bg-card-hover: #1a1a1a;
+    --bg-task: #1e1e1e;
+    --bg-task-hover: #242424;
+    --bg-glass: rgba(10, 10, 10, 0.92);
+    --text-primary: #f0f0f0;
+    --text-secondary: #999999;
+    --text-muted: #666666;
+    --accent: #c8a97e;
+    --accent-dim: rgba(200, 169, 126, 0.15);
+    --accent-glow: rgba(200, 169, 126, 0.08);
+    --border: #2a2a2a;
+    --border-light: #333333;
+    --green: #4ade80;
+    --green-dim: rgba(74, 222, 128, 0.12);
+    --red: #f87171;
+    --orange: #fb923c;
+    --radius: 12px;
+    --radius-sm: 8px;
+    --checkbox-done-bg: #4ade80;
+    --checkbox-done-stroke: #0a0a0a;
+    --ctrl-active-text: #0a0a0a;
+  }
+
+  html.light {
+    --bg-primary: #f8f7f4;
+    --bg-secondary: #f0efe9;
+    --bg-card: #ffffff;
+    --bg-card-hover: #fafaf8;
+    --bg-task: #f5f4f0;
+    --bg-task-hover: #eeedea;
+    --bg-glass: rgba(248, 247, 244, 0.92);
+    --text-primary: #1a1a1a;
+    --text-secondary: #666666;
+    --text-muted: #999999;
+    --accent: #a07d50;
+    --accent-dim: rgba(160, 125, 80, 0.1);
+    --accent-glow: rgba(160, 125, 80, 0.06);
+    --border: #e2e0d8;
+    --border-light: #d5d3cb;
+    --green: #22c55e;
+    --green-dim: rgba(34, 197, 94, 0.1);
+    --checkbox-done-bg: #22c55e;
+    --checkbox-done-stroke: #ffffff;
+    --ctrl-active-text: #ffffff;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    font-family: 'Inter', -apple-system, sans-serif;
+    background: var(--bg-primary);
+    color: var(--text-primary);
+    line-height: 1.6;
+    -webkit-font-smoothing: antialiased;
+    transition: background 0.3s, color 0.3s;
+  }
+  html[dir="rtl"] body { font-family: 'Cairo', 'Inter', sans-serif; }
+  html[dir="rtl"] .phase-title,
+  html[dir="rtl"] .hero h1,
+  html[dir="rtl"] .hero-label,
+  html[dir="rtl"] .phase-number,
+  html[dir="rtl"] .progress-pct { font-family: 'Cairo', sans-serif; }
+
+  ::-webkit-scrollbar { width: 6px; }
+  ::-webkit-scrollbar-track { background: transparent; }
+  ::-webkit-scrollbar-thumb { background: var(--border); border-radius: 3px; }
+
+  /* ── Top Bar (theme + lang toggles) ── */
+  .top-bar {
+    display: flex;
+    justify-content: flex-end;
+    align-items: center;
+    gap: 8px;
+    padding: 12px 24px 0;
+    max-width: 948px;
+    margin: 0 auto;
+  }
+  .toggle-btn {
+    font-family: 'Inter', sans-serif;
+    font-size: 12px;
+    font-weight: 600;
+    padding: 6px 14px;
+    border-radius: 100px;
+    border: 1px solid var(--border);
+    background: var(--bg-card);
+    color: var(--text-secondary);
+    cursor: pointer;
+    transition: all 0.2s;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+  html[dir="rtl"] .toggle-btn { font-family: 'Cairo', sans-serif; }
+  .toggle-btn:hover { border-color: var(--accent); color: var(--accent); }
+  .toggle-btn svg { width: 14px; height: 14px; }
+
+  /* ── Hero ── */
+  .hero {
+    position: relative;
+    padding: 60px 24px 50px;
+    text-align: center;
+    border-bottom: 1px solid var(--border);
+    overflow: hidden;
+  }
+  .hero::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 50%;
+    transform: translateX(-50%);
+    width: 600px; height: 600px;
+    background: radial-gradient(circle, var(--accent-glow) 0%, transparent 70%);
+    pointer-events: none;
+  }
+  .hero-label {
+    font-family: 'Space Grotesk', sans-serif;
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 4px;
+    text-transform: uppercase;
+    color: var(--accent);
+    margin-bottom: 16px;
+  }
+  .hero h1 {
+    font-family: 'Space Grotesk', sans-serif;
+    font-size: clamp(32px, 6vw, 56px);
+    font-weight: 700;
+    letter-spacing: -1px;
+    line-height: 1.1;
+    margin-bottom: 16px;
+  }
+  .hero h1 span { color: var(--accent); }
+  .hero p {
+    font-size: 15px;
+    color: var(--text-secondary);
+    max-width: 520px;
+    margin: 0 auto 0;
+  }
+
+  /* ── Progress Bar (sticky) ── */
+  .progress-bar-wrapper {
+    position: sticky;
+    top: 0;
+    z-index: 100;
+    border-bottom: 1px solid var(--border);
+    padding: 14px 24px;
+    backdrop-filter: blur(20px);
+    -webkit-backdrop-filter: blur(20px);
+    background: var(--bg-glass);
+    transition: background 0.3s;
+  }
+  .progress-inner {
+    max-width: 900px;
+    margin: 0 auto;
+    display: flex;
+    align-items: center;
+    gap: 16px;
+  }
+  .progress-stats {
+    font-size: 13px;
+    color: var(--text-secondary);
+    white-space: nowrap;
+    min-width: 110px;
+  }
+  .progress-stats strong { color: var(--accent); font-weight: 600; }
+  .progress-track {
+    flex: 1; height: 4px;
+    background: var(--border);
+    border-radius: 2px;
+    overflow: hidden;
+  }
+  .progress-fill {
+    height: 100%;
+    background: linear-gradient(90deg, var(--accent), #e0c9a0);
+    border-radius: 2px;
+    transition: width 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+  }
+  html.light .progress-fill { background: linear-gradient(90deg, var(--accent), #c4a06a); }
+  .progress-pct {
+    font-family: 'Space Grotesk', sans-serif;
+    font-size: 14px; font-weight: 600;
+    color: var(--accent);
+    min-width: 42px;
+    text-align: right;
+  }
+  html[dir="rtl"] .progress-pct { text-align: left; }
+  html[dir="rtl"] .progress-stats { text-align: right; }
+
+  /* ── Controls ── */
+  .controls {
+    max-width: 900px;
+    margin: 0 auto;
+    padding: 20px 24px 8px;
+    display: flex;
+    gap: 10px;
+    flex-wrap: wrap;
+  }
+  .ctrl-btn {
+    font-family: 'Inter', sans-serif;
+    font-size: 12px; font-weight: 500;
+    padding: 8px 16px;
+    border-radius: 100px;
+    border: 1px solid var(--border);
+    background: transparent;
+    color: var(--text-secondary);
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+  html[dir="rtl"] .ctrl-btn { font-family: 'Cairo', sans-serif; }
+  .ctrl-btn:hover { border-color: var(--accent); color: var(--accent); background: var(--accent-dim); }
+  .ctrl-btn.active { border-color: var(--accent); color: var(--ctrl-active-text); background: var(--accent); }
+  .ctrl-btn.danger:hover { border-color: var(--red); color: var(--red); background: rgba(248, 113, 113, 0.1); }
+
+  /* ── Phase Card ── */
+  .phases { max-width: 900px; margin: 0 auto; padding: 12px 24px 80px; }
+  .phase {
+    margin-bottom: 12px;
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    background: var(--bg-card);
+    overflow: hidden;
+    transition: border-color 0.2s, background 0.3s;
+  }
+  .phase:hover { border-color: var(--border-light); }
+  .phase.completed { border-color: rgba(74, 222, 128, 0.2); }
+  html.light .phase.completed { border-color: rgba(34, 197, 94, 0.3); }
+
+  .phase-header {
+    display: flex; align-items: center; gap: 14px;
+    padding: 18px 20px;
+    cursor: pointer; user-select: none;
+    transition: background 0.15s;
+  }
+  .phase-header:hover { background: var(--bg-card-hover); }
+
+  .phase-number {
+    font-family: 'Space Grotesk', sans-serif;
+    font-size: 11px; font-weight: 700;
+    color: var(--accent);
+    background: var(--accent-dim);
+    width: 32px; height: 32px;
+    border-radius: 8px;
+    display: flex; align-items: center; justify-content: center;
+    flex-shrink: 0;
+  }
+  .phase.completed .phase-number { background: var(--green-dim); color: var(--green); }
+
+  .phase-info { flex: 1; min-width: 0; }
+  .phase-title {
+    font-family: 'Space Grotesk', sans-serif;
+    font-size: 15px; font-weight: 600;
+    color: var(--text-primary);
+    margin-bottom: 2px;
+  }
+  .phase.completed .phase-title {
+    text-decoration: line-through;
+    text-decoration-color: var(--text-muted);
+    color: var(--text-muted);
+  }
+  .phase-subtitle { font-size: 12px; color: var(--text-muted); }
+
+  .phase-progress-badge {
+    font-size: 11px; font-weight: 600;
+    color: var(--text-muted);
+    background: var(--bg-task);
+    padding: 4px 10px; border-radius: 100px;
+    white-space: nowrap; flex-shrink: 0;
+  }
+  .phase.completed .phase-progress-badge { color: var(--green); background: var(--green-dim); }
+
+  .phase-chevron {
+    color: var(--text-muted);
+    transition: transform 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+    flex-shrink: 0;
+  }
+  .phase.open .phase-chevron { transform: rotate(180deg); }
+  html[dir="rtl"] .phase-chevron { transform: scaleX(-1); }
+  html[dir="rtl"] .phase.open .phase-chevron { transform: scaleX(-1) rotate(180deg); }
+
+  /* ── Phase Body ── */
+  .phase-body { max-height: 0; overflow: hidden; transition: max-height 0.35s cubic-bezier(0.4, 0, 0.2, 1); }
+  .phase.open .phase-body { max-height: 5000px; }
+  .phase-body-inner { padding: 0 20px 20px; }
+
+  .why-box {
+    background: var(--accent-dim);
+    border-left: 3px solid var(--accent);
+    border-radius: 0 var(--radius-sm) var(--radius-sm) 0;
+    padding: 14px 16px; margin-bottom: 16px;
+  }
+  html[dir="rtl"] .why-box {
+    border-left: none;
+    border-right: 3px solid var(--accent);
+    border-radius: var(--radius-sm) 0 0 var(--radius-sm);
+  }
+  .why-label {
+    font-size: 10px; font-weight: 700;
+    letter-spacing: 2px; text-transform: uppercase;
+    color: var(--accent); margin-bottom: 6px;
+  }
+  .why-text { font-size: 13px; color: var(--text-secondary); line-height: 1.7; }
+
+  /* ── Task ── */
+  .task {
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    margin-bottom: 6px;
+    background: var(--bg-task);
+    overflow: hidden;
+    transition: border-color 0.15s, background 0.15s;
+  }
+  .task:hover { border-color: var(--border-light); }
+  .task.done { opacity: 0.55; }
+  .task.done .task-name { text-decoration: line-through; text-decoration-color: var(--text-muted); }
+
+  .task-header {
+    display: flex; align-items: center; gap: 12px;
+    padding: 12px 14px;
+    cursor: pointer; user-select: none;
+  }
+
+  .checkbox {
+    width: 18px; height: 18px;
+    border: 2px solid var(--border-light);
+    border-radius: 4px; flex-shrink: 0;
+    display: flex; align-items: center; justify-content: center;
+    transition: all 0.15s; cursor: pointer;
+  }
+  .checkbox:hover { border-color: var(--accent); }
+  .task.done .checkbox { background: var(--checkbox-done-bg); border-color: var(--checkbox-done-bg); }
+  .checkbox svg { opacity: 0; transition: opacity 0.15s; }
+  .task.done .checkbox svg { opacity: 1; }
+
+  .task-name { flex: 1; font-size: 13px; font-weight: 500; color: var(--text-primary); }
+
+  .task-expand-btn {
+    font-size: 11px; color: var(--text-muted);
+    background: none; border: none; cursor: pointer;
+    padding: 4px 8px; border-radius: 4px;
+    transition: all 0.15s; font-family: 'Inter', sans-serif; white-space: nowrap;
+  }
+  html[dir="rtl"] .task-expand-btn { font-family: 'Cairo', sans-serif; }
+  .task-expand-btn:hover { color: var(--accent); background: var(--accent-dim); }
+
+  .task-detail { max-height: 0; overflow: hidden; transition: max-height 0.25s cubic-bezier(0.4, 0, 0.2, 1); }
+  .task.expanded .task-detail { max-height: 300px; }
+  .task-detail-inner {
+    padding: 0 14px 14px 44px;
+    font-size: 13px; color: var(--text-secondary); line-height: 1.7;
+  }
+  html[dir="rtl"] .task-detail-inner { padding: 0 44px 14px 14px; }
+
+  .footer {
+    text-align: center; padding: 40px 24px;
+    border-top: 1px solid var(--border);
+    font-size: 12px; color: var(--text-muted);
+  }
+
+  @media (max-width: 640px) {
+    .hero { padding: 50px 20px 36px; }
+    .controls { padding: 16px 16px 8px; }
+    .phases { padding: 8px 16px 60px; }
+    .phase-header { padding: 14px 14px; gap: 10px; }
+    .phase-body-inner { padding: 0 14px 14px; }
+    .progress-inner { gap: 10px; }
+    .progress-stats { font-size: 12px; min-width: 90px; }
+    .top-bar { padding: 10px 16px 0; }
+  }
+</style>
+</head>
+<body>
+
+<div class="top-bar">
+  <button class="toggle-btn" id="langToggle" onclick="toggleLang()">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M2 12h20M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10A15.3 15.3 0 0 1 12 2z"/></svg>
+    <span id="langLabel">عربي</span>
+  </button>
+  <button class="toggle-btn" id="themeToggle" onclick="toggleTheme()">
+    <svg id="themeIcon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+    <span id="themeLabel">Light</span>
+  </button>
+</div>
+
+<div class="hero">
+  <div class="hero-label" data-en="The Complete Roadmap" data-ar="الخريطة الكاملة">The Complete Roadmap</div>
+  <h1 id="heroTitle">Fashion <span>Ecommerce</span><br>Checklist</h1>
+  <p id="heroDesc">18 phases, 130+ tasks. From brand foundation to scaling. Track your progress, expand each task to learn what to do and why.</p>
+</div>
+
+<div class="progress-bar-wrapper">
+  <div class="progress-inner">
+    <div class="progress-stats"><strong id="doneCount">0</strong> / <span id="totalCount">0</span> <span data-en="tasks" data-ar="مهمة" class="i18n">tasks</span></div>
+    <div class="progress-track"><div class="progress-fill" id="progressFill" style="width:0%"></div></div>
+    <div class="progress-pct" id="progressPct">0%</div>
+  </div>
+</div>
+
+<div class="controls" id="controlsBar"></div>
+<div class="phases" id="phasesContainer"></div>
+<div class="footer" data-en="Fashion Ecommerce Roadmap &middot; Research-backed checklist &middot; June 2026" data-ar="خريطة الأزياء والتجارة الإلكترونية &middot; يونيو 2026" class="i18n-html">Fashion Ecommerce Roadmap &middot; Research-backed checklist &middot; June 2026</div>
+
+<script>
+// ═══════════════════════════════════════
+// DATA
+// ═══════════════════════════════════════
+const PHASES = [
+  {
+    title: "Brand Foundation", title_ar: "أساس البراند",
+    subtitle: "Finalize the strategic layer before touching production or website.",
+    subtitle_ar: "خلّص الهوية الاستراتيجية قبل ما تمس الإنتاج أو الموقع.",
+    why: "Your brand is the lens through which every business decision gets filtered. Without a locked identity, you risk inconsistent messaging, wasted design iterations, and a forgettable market presence. 77% of consumers buy based on brand name, not the product itself.",
+    why_ar: "البراند هو العدسة اللي كل قرار بيزنس بيتفلتر من خلالها. من غير هوية واضحة، هتلاقي رسائل متضاربة وتصميمات ضايعة ووجود في السوق حد هينساه. 77% من المستهلكين بيشتروا على أساس اسم البراند مش المنتج نفسه.",
+    tasks: [
+      { name: "Define brand positioning & niche", name_ar: "حدّد مكان البراند في السوق والنيش بتاعك", detail: "Document your target market, price tier, aesthetic DNA, and what gap you fill. Be specific: \"elevated streetwear basics for 25–35 urban professionals\" beats \"modern clothing.\"", detail_ar: "وثّق السوق المستهدف، مستوى السعر، الـ DNA الجمالي، والفجوة اللي بتملاها. كن محدد: \"أساسيات ستريت وير راقية للمحترفين من 25-35 سنة\" أحسن من \"ملابس عصرية.\"" },
+      { name: "Finalize brand identity document", name_ar: "خلّص مستند هوية البراند", detail: "Lock your mission, vision, values, brand story, and unique value propositions into a single reference doc everyone works from.", detail_ar: "ثبّت المهمة والرؤية والقيم وقصة البراند والـ UVPs في مستند مرجعي واحد الكل يشتغل منه." },
+      { name: "Approve logo system", name_ar: "اعتمد نظام اللوجو", detail: "Create primary logo, monogram, favicon, and horizontal lockup. Export as SVG, PNG (transparent), and dark/light variants.", detail_ar: "اعمل اللوجو الأساسي، المونوجرام، الفافيكون، والنسخة الأفقية. صدّرهم SVG وPNG (شفاف) ونسخ داكنة وفاتحة." },
+      { name: "Finalize color palette", name_ar: "ثبّت لوحة الألوان", detail: "Define primary, secondary, and accent colors with exact Pantone, HEX, RGB, and CMYK values for consistency across digital and print.", detail_ar: "حدد الألوان الأساسية والثانوية والأكسنت بقيم Pantone وHEX وRGB وCMYK بالظبط عشان التناسق بين الديجيتال والطباعة." },
+      { name: "Finalize typography system", name_ar: "ثبّت نظام الخطوط", detail: "Select heading and body typefaces. Secure web font licenses. Define hierarchy (sizes, weights, spacing) for both digital and print.", detail_ar: "اختار خطوط العناوين والنص. أمّن رخص خطوط الويب. حدد التدرج (أحجام، أوزان، مسافات) للديجيتال والطباعة." },
+      { name: "Define brand voice & tone", name_ar: "حدد صوت ونبرة البراند", detail: "Write a voice guide with do/don't examples covering social media, product descriptions, customer service, and packaging copy.", detail_ar: "اكتب دليل صوت البراند بأمثلة \"اعمل/ماتعملش\" يغطي السوشيال، وصف المنتجات، خدمة العملاء، ونصوص التغليف." },
+      { name: "Create brand guidelines document", name_ar: "اعمل مستند إرشادات البراند", detail: "Compile everything above into a shareable PDF: logo usage rules, color specs, typography, voice, photography style, and do/don't examples.", detail_ar: "جمّع كل اللي فوق في PDF: قواعد استخدام اللوجو، مواصفات الألوان، الخطوط، الصوت، أسلوب التصوير، وأمثلة \"اعمل/ماتعملش.\"" },
+      { name: "Register trademark", name_ar: "سجّل العلامة التجارية", detail: "File for federal trademark registration under Class 25 (clothing, footwear, headgear). Budget $250–$350 per class for USPTO filing.", detail_ar: "قدّم على تسجيل علامة تجارية فيدرالية تحت الفئة 25 (ملابس، أحذية، أغطية رأس). الميزانية $250-$350 لكل فئة." },
+    ]
+  },
+  {
+    title: "Legal & Business Setup", title_ar: "التأسيس القانوني والتجاري",
+    subtitle: "Register the business, secure protections, and set up financial infrastructure.",
+    subtitle_ar: "سجّل البيزنس، أمّن الحماية، وجهّز البنية المالية.",
+    why: "Skipping legal setup exposes you to personal liability, tax penalties, and IP theft. An LLC costs a few hundred dollars but protects personal assets. Operating without proper licenses can result in fines and forced closure.",
+    why_ar: "تجاهل التأسيس القانوني بيعرضك لمسؤولية شخصية وغرامات ضريبية وسرقة ملكية فكرية. الـ LLC بيكلف كام مية دولار بس بيحمي أصولك الشخصية.",
+    tasks: [
+      { name: "Choose business structure", name_ar: "اختار هيكل البيزنس", detail: "LLC recommended for most fashion startups: protects personal assets, flexible tax treatment, and minimal paperwork. Consult an accountant for S-Corp election if projecting >$80K profit.", detail_ar: "LLC مُوصى بيه لمعظم ستارت أبات الأزياء: بيحمي الأصول الشخصية، مرونة ضريبية، وأوراق قليلة. استشير محاسب لو متوقع أرباح فوق $80K." },
+      { name: "Register business with state", name_ar: "سجّل البيزنس في الولاية", detail: "File Articles of Organization with your state. Obtain EIN from IRS (free, instant online). Open a business bank account.", detail_ar: "قدّم مستندات التأسيس في ولايتك. احصل على EIN من الـ IRS (مجاني وفوري أونلاين). افتح حساب بنكي تجاري." },
+      { name: "Get required licenses & permits", name_ar: "احصل على التراخيص والتصاريح", detail: "General business license, seller's permit (for collecting sales tax), and home occupation permit if operating from home. Requirements vary by city/state.", detail_ar: "رخصة تجارية عامة، تصريح بائع (لتحصيل ضريبة المبيعات)، وتصريح عمل من المنزل لو شغال من البيت. المتطلبات بتختلف حسب المدينة/الولاية." },
+      { name: "Secure domain & social handles", name_ar: "أمّن الدومين وأسماء السوشيال", detail: "Register .com domain and lock brand handles on Instagram, TikTok, Pinterest, X, and YouTube before public announcement.", detail_ar: "سجّل دومين .com واحجز اسم البراند على إنستجرام وتيك توك وبينتريست وX ويوتيوب قبل الإعلان." },
+      { name: "Set up business insurance", name_ar: "جهّز تأمين البيزنس", detail: "General liability insurance ($500–$1,500/yr) covers product liability claims. Add product liability coverage once selling physical goods.", detail_ar: "تأمين المسؤولية العامة ($500-$1,500/سنة) بيغطي مطالبات مسؤولية المنتج. أضف تغطية مسؤولية المنتج لما تبدأ تبيع." },
+      { name: "Set up accounting system", name_ar: "جهّز نظام المحاسبة", detail: "Use QuickBooks or Xero from day one. Track every expense by category. Set aside 25–30% of revenue for taxes. Separate personal and business finances completely.", detail_ar: "استخدم QuickBooks أو Xero من أول يوم. تتبع كل مصروف بالفئة. حط جنب 25-30% من الإيرادات للضرائب. افصل المالية الشخصية عن التجارية تماماً." },
+      { name: "Understand textile labeling laws", name_ar: "افهم قوانين لصق بيانات المنسوجات", detail: "FTC requires fiber content (by weight, descending order), country of origin, manufacturer identity, and care instructions on every garment. Non-compliance = fines.", detail_ar: "الـ FTC بتطلب محتوى الألياف (بالوزن، ترتيب تنازلي)، بلد المنشأ، هوية المصنّع، وتعليمات العناية على كل قطعة. عدم الامتثال = غرامات." },
+    ]
+  },
+  {
+    title: "Product Development", title_ar: "تطوير المنتج",
+    subtitle: "Design your first collection with precision—start small, nail fit, and validate demand.",
+    subtitle_ar: "صمّم أول كولكشن بدقة—ابدأ صغير، ظبط المقاس، واتحقق من الطلب.",
+    why: "Your first collection is a proof of concept, not a full catalog. 5–8 SKUs let you test demand, manage cash flow, and iterate fast. Overextending on styles is the #1 reason new fashion brands burn through capital before finding product-market fit.",
+    why_ar: "أول كولكشن هو إثبات مفهوم مش كاتالوج كامل. 5-8 منتجات بيخلوك تختبر الطلب وتدير الكاش فلو وتعدّل بسرعة. التوسع الزيادة في الأنماط هو السبب #1 إن براندات الأزياء الجديدة بتحرق الفلوس قبل ما تلاقي الـ product-market fit.",
+    tasks: [
+      { name: "Define first capsule collection", name_ar: "حدد أول كابسول كولكشن", detail: "5–8 products maximum. Choose your hero pieces. Focus on versatility (wearable across occasions) and a cohesive aesthetic. Each piece should work standalone and as part of the collection.", detail_ar: "5-8 منتجات كحد أقصى. اختار القطع الأساسية. ركّز على التنوع (تتلبس في مناسبات مختلفة) وجمالية متماسكة. كل قطعة لازم تشتغل لوحدها وكجزء من الكولكشن." },
+      { name: "Design silhouettes & details", name_ar: "صمم الـ silhouettes والتفاصيل", detail: "Sketch or digitally render each garment. Define cuts, proportions, seam placements, and detail work. Reference your brand's design language throughout.", detail_ar: "ارسم أو اعمل رندر ديجيتال لكل قطعة. حدد القصّات والنسب وأماكن الخياطة وتفاصيل التشطيب. ارجع للغة التصميم بتاعت البراند في كل حاجة." },
+      { name: "Select fabrics & materials", name_ar: "اختار الأقمشة والخامات", detail: "Source fabric swatches (minimum 3 options per garment). Evaluate weight (GSM), hand feel, drape, shrinkage, pilling resistance, and colorfastness. Request lab dip samples for custom colors.", detail_ar: "اطلب عينات أقمشة (3 خيارات كحد أدنى لكل قطعة). قيّم الوزن (GSM)، الملمس، الانسدال، الانكماش، مقاومة التكتل، وثبات اللون. اطلب عينات ألوان مخصصة." },
+      { name: "Define colorways per SKU", name_ar: "حدد الألوان لكل SKU", detail: "Start with 2–3 colorways per style. Include a safe neutral and a signature color. Confirm colors with Pantone references for manufacturing accuracy.", detail_ar: "ابدأ بـ 2-3 ألوان لكل ستايل. ضمّن لون محايد آمن ولون مميز للبراند. أكّد الألوان بمراجع Pantone لدقة التصنيع." },
+      { name: "Create detailed tech packs", name_ar: "اعمل تك باكس تفصيلية", detail: "One per SKU. Include: flat sketches (front/back/detail), bill of materials, measurements per size with tolerances, stitch types, construction notes, label placement, and fold/pack instructions.", detail_ar: "واحد لكل SKU. يشمل: رسومات مسطحة (أمام/خلف/تفاصيل)، قائمة المواد، المقاسات لكل حجم مع التفاوتات، أنواع الغرز، ملاحظات التصنيع، مكان اللصق، وتعليمات الطي والتغليف." },
+      { name: "Generate patterns", name_ar: "اعمل الباترونات", detail: "Create production-grade patterns (manual or via CLO3D/Style3D). Include seam allowances, notches, grain lines. Grade across your full size range.", detail_ar: "اعمل باترونات جاهزة للإنتاج (يدوي أو عبر CLO3D/Style3D). ضمّن بدلات الخياطة والشقوق وخطوط النسيج. درّج على كل مقاساتك." },
+      { name: "Define size chart & grading", name_ar: "حدد جدول المقاسات والتدريج", detail: "Define your size range (e.g., XS–XXL). Base pattern on a fit model, then grade up/down. Measure at least 8 body points. Compare against industry standards for your market.", detail_ar: "حدد نطاق المقاسات (مثلاً XS-XXL). ابني الباترون على فيت موديل، بعدين درّج لفوق ولتحت. قيس 8 نقاط جسم على الأقل. قارن بمعايير الصناعة لسوقك." },
+      { name: "Produce first samples", name_ar: "انتج أول عينات", detail: "Order 1–2 samples per style from your manufacturer. Expect 2–3 rounds of sampling before approval. Budget $200–$600 per sample depending on complexity.", detail_ar: "اطلب 1-2 عينة لكل ستايل من المصنّع. توقع 2-3 جولات عينات قبل الموافقة. الميزانية $200-$600 لكل عينة حسب التعقيد." },
+      { name: "Conduct fit testing", name_ar: "اعمل اختبار فيت", detail: "Test on body types across your size range (not just fit models). Document fit issues with photos and notes. Check mobility, comfort, proportions, and wash performance.", detail_ar: "اختبر على أنواع أجسام مختلفة في نطاق مقاساتك (مش بس فيت موديلز). وثّق مشاكل الفيت بصور وملاحظات. شيك على الحركة والراحة والنسب وأداء الغسيل." },
+      { name: "Finalize production specs", name_ar: "ثبّت مواصفات الإنتاج النهائية", detail: "Lock all specs after sample approval: measurements, materials, trim, stitching, label placement. Any change after this triggers a new sample round.", detail_ar: "ثبّت كل المواصفات بعد موافقة العينة: المقاسات، الخامات، التشطيبات، الخياطة، مكان اللصق. أي تغيير بعد كده بيتطلب جولة عينات جديدة." },
+    ]
+  },
+  {
+    title: "Manufacturing & Supply Chain", title_ar: "التصنيع وسلسلة التوريد",
+    subtitle: "Source production partners, set up your supply chain, and prepare for scalable manufacturing.",
+    subtitle_ar: "لاقي شركاء إنتاج، جهّز سلسلة التوريد، واستعد لتصنيع قابل للتوسع.",
+    why: "Your manufacturer is your most critical partner. A bad one delivers late, inconsistent quality, and hidden costs. Good ones become competitive advantages. Manufacturing typically represents 25–40% of your retail price, so getting this right directly determines your margins.",
+    why_ar: "المصنّع هو أهم شريك عندك. مصنّع وحش بيسلّم متأخر، جودة متذبذبة، وتكاليف مخفية. المصنّع الكويس بيبقى ميزة تنافسية. التصنيع عادة بيمثل 25-40% من سعر البيع، فلازم تظبطه عشان هوامشك.",
+    tasks: [
+      { name: "Research & shortlist manufacturers", name_ar: "ابحث وحدد قايمة مصنّعين", detail: "Evaluate 5–10 factories. Check MOQs (minimum order quantities), pricing, lead times, specializations, certifications, and communication quality. Request references from current clients.", detail_ar: "قيّم 5-10 مصانع. شيك على الـ MOQs (الحد الأدنى للطلب)، الأسعار، المهل، التخصصات، الشهادات، وجودة التواصل. اطلب مراجع من عملاء حاليين." },
+      { name: "Request and evaluate samples", name_ar: "اطلب وقيّم العينات", detail: "Send tech packs to top 3 factories. Compare sample quality, accuracy to specs, turnaround time, and pricing. A factory that nails the sample is worth paying slightly more.", detail_ar: "ابعت التك باكس لأحسن 3 مصانع. قارن جودة العينة، دقتها مع المواصفات، وقت التسليم، والسعر. المصنع اللي بيطلع عينة ممتازة يستاهل تدفعله أكتر شوية." },
+      { name: "Negotiate MOQs & pricing", name_ar: "فاوض على الـ MOQs والأسعار", detail: "Typical MOQs: 100–300 units/style for small factories, 500+ for larger ones. Negotiate based on order volume commitment. Get pricing per unit including fabric, labor, and trim.", detail_ar: "الـ MOQs النموذجية: 100-300 وحدة/ستايل للمصانع الصغيرة، 500+ للكبيرة. فاوض على أساس التزام حجم الطلب. خد السعر لكل وحدة شامل القماش والعمالة والتشطيبات." },
+      { name: "Define production timeline", name_ar: "حدد الجدول الزمني للإنتاج", detail: "Map the full timeline: fabric sourcing (2–4 weeks), production (4–8 weeks), QC (1 week), shipping (2–6 weeks). Add 2-week buffer. Work backward from your launch date.", detail_ar: "ارسم الجدول الكامل: توريد القماش (2-4 أسابيع)، الإنتاج (4-8 أسابيع)، الفحص (أسبوع)، الشحن (2-6 أسابيع). ضيف أسبوعين بافر. اشتغل بالعكس من تاريخ الإطلاق." },
+      { name: "Set up quality control process", name_ar: "جهّز عملية مراقبة الجودة", detail: "Define AQL (Acceptable Quality Level) standards—AQL 2.5 is industry standard for general apparel. Plan in-line inspections during production and final inspection before shipment.", detail_ar: "حدد معايير الـ AQL (مستوى الجودة المقبول)—AQL 2.5 هو المعيار للملابس العامة. خطط لفحوصات أثناء الإنتاج وفحص نهائي قبل الشحن." },
+      { name: "Create QC checklist", name_ar: "اعمل شيك ليست مراقبة الجودة", detail: "Cover: measurements vs. spec (all sizes), stitching quality, fabric defects, color matching (Pantone), label placement, hardware function, packaging condition. Reject rate tolerance: <2.5%.", detail_ar: "يغطي: المقاسات مقابل المواصفات (كل الأحجام)، جودة الخياطة، عيوب القماش، تطابق الألوان (Pantone)، مكان اللصق، وظائف الإكسسوارات، حالة التغليف. نسبة الرفض المقبولة: أقل من 2.5%." },
+      { name: "Create SKU structure", name_ar: "اعمل هيكل SKU", detail: "Format: [Brand]-[Category]-[Style]-[Color]-[Size]. Example: YNK-TOP-CUT01-BLK-M. Consistent SKUs are essential for inventory tracking, POS, and fulfillment systems.", detail_ar: "الصيغة: [البراند]-[الفئة]-[الستايل]-[اللون]-[المقاس]. مثال: YNK-TOP-CUT01-BLK-M. الـ SKUs المتسقة ضرورية لتتبع المخزون والـ POS وأنظمة التنفيذ." },
+      { name: "Design garment labels & care labels", name_ar: "صمم ليبلات القطعة والعناية", detail: "Main label (brand), care label (FTC-compliant: fiber content, country of origin, care instructions), size label. Use woven labels for premium feel.", detail_ar: "ليبل رئيسي (البراند)، ليبل العناية (متوافق مع FTC: محتوى الألياف، بلد المنشأ، تعليمات العناية)، ليبل المقاس. استخدم ليبلات منسوجة لإحساس فاخر." },
+      { name: "Design packaging", name_ar: "صمم التغليف", detail: "Includes: hang tags, garment bags or tissue, mailer or box, thank-you card, and any inserts. Packaging is a brand touchpoint—make it match your identity. Budget $1–3 per unit.", detail_ar: "يشمل: تاجات، أكياس ملابس أو تيشو، مغلف أو صندوق، كارت شكر، وأي إضافات. التغليف نقطة تواصل مع البراند—خليه يطابق هويتك. الميزانية $1-3 للوحدة." },
+      { name: "Plan backup suppliers", name_ar: "خطط لموردين احتياطيين", detail: "Identify at least one backup for fabric and one for manufacturing. Single-supplier dependency is a business-critical risk. Tariffs (a top 2026 concern per McKinsey) can shift cost overnight.", detail_ar: "حدد مورد احتياطي واحد على الأقل للقماش وواحد للتصنيع. الاعتماد على مورد واحد مخاطرة كبيرة. الرسوم الجمركية (أكبر تحدي 2026 حسب McKinsey) ممكن تغير التكلفة بين يوم وليلة." },
+    ]
+  },
+  {
+    title: "Inventory & Stock Operations", title_ar: "المخزون وعمليات التشغيل",
+    subtitle: "Set up systems to track, store, and fulfill inventory across all channels.",
+    subtitle_ar: "جهّز أنظمة لتتبع وتخزين وتنفيذ المخزون عبر كل القنوات.",
+    why: "Fashion inventory is uniquely complex—every SKU multiplies by size, color, and channel. Without proper systems from day one, you'll face stockouts on bestsellers and dead stock on slow movers. Fashion brands that implement proper inventory management see 20–30% reduction in carrying costs.",
+    why_ar: "مخزون الأزياء معقد بشكل فريد—كل SKU بيتضرب في المقاس واللون والقناة. من غير أنظمة صح من أول يوم، هتواجه نفاد مخزون الأكثر مبيعاً ومخزون ميت للبطيئين. البراندات اللي بتطبق إدارة مخزون صح بتشوف انخفاض 20-30% في تكاليف التخزين.",
+    tasks: [
+      { name: "Choose inventory management system", name_ar: "اختار نظام إدارة المخزون", detail: "For Shopify: start with Shopify's built-in inventory tracking. As you scale, consider Stocky (Shopify app), DEAR Inventory, or Cin7 for multi-channel/warehouse needs.", detail_ar: "لـ Shopify: ابدأ بتتبع المخزون المدمج. لما تكبر، فكّر في Stocky أو DEAR Inventory أو Cin7 لاحتياجات متعددة القنوات/المخازن." },
+      { name: "Set up warehouse or storage", name_ar: "جهّز المخزن أو التخزين", detail: "Start from home, garage, or small storage unit. Organize by SKU with clear labeling. Use shelving systems. If outsourcing, evaluate 3PL providers (ShipBob, ShipMonk, Deliverr) based on location, pricing, and integrations.", detail_ar: "ابدأ من البيت أو الجراج أو وحدة تخزين صغيرة. نظّم بالـ SKU مع لصق واضح. استخدم أنظمة رفوف. لو هتعمل outsource، قيّم مزودي 3PL (ShipBob, ShipMonk, Deliverr)." },
+      { name: "Implement barcode/RFID system", name_ar: "طبّق نظام باركود/RFID", detail: "Generate barcodes (UPC or custom) for every SKU. Print barcode labels for each unit. Barcode scanning eliminates manual counting errors and speeds up fulfillment 3–5x.", detail_ar: "اعمل باركود (UPC أو مخصص) لكل SKU. اطبع ليبلات باركود لكل وحدة. مسح الباركود بيلغي أخطاء العد اليدوي وبيسرّع التنفيذ 3-5 أضعاف." },
+      { name: "Define reorder points & safety stock", name_ar: "حدد نقاط إعادة الطلب ومخزون الأمان", detail: "Calculate reorder point = (average daily sales × lead time) + safety stock. Safety stock = 2–4 weeks of average sales for new brands. Revisit monthly as you gather sales data.", detail_ar: "احسب نقطة إعادة الطلب = (متوسط المبيعات اليومية × وقت التوريد) + مخزون الأمان. مخزون الأمان = 2-4 أسابيع من متوسط المبيعات للبراندات الجديدة. راجع شهرياً." },
+      { name: "Set up FIFO stock rotation", name_ar: "طبّق نظام FIFO لتدوير المخزون", detail: "First-In-First-Out prevents discovering last season's inventory buried behind new arrivals. Critical for fashion where seasonal relevance affects sellthrough rate.", detail_ar: "الأول في الدخول = الأول في الخروج. بيمنع إنك تلاقي مخزون الموسم اللي فات مدفون ورا الجديد. مهم جداً في الأزياء لإن الموسمية بتأثر على معدل البيع." },
+      { name: "Plan fulfillment workflow", name_ar: "خطط سير عمل التنفيذ", detail: "Define pick-pack-ship process: order received → pick from shelves → quality check → pack with branded packaging → print shipping label → carrier pickup. Document each step.", detail_ar: "حدد عملية pick-pack-ship: استلام الطلب ← السحب من الرفوف ← فحص الجودة ← التغليف بتغليف البراند ← طباعة بوليصة الشحن ← استلام شركة الشحن. وثّق كل خطوة." },
+      { name: "Set up shipping carriers & rates", name_ar: "جهّز شركات الشحن والأسعار", detail: "Compare USPS, UPS, FedEx, and DHL for your typical package size/weight. Use Shopify Shipping or Pirate Ship for discounted rates. Offer free shipping threshold (proven to increase AOV 15–20%).", detail_ar: "قارن USPS وUPS وFedEx وDHL لحجم ووزن طردك النموذجي. استخدم Shopify Shipping أو Pirate Ship لأسعار مخفضة. قدّم عتبة شحن مجاني (مثبت إنها بتزود الـ AOV 15-20%)." },
+      { name: "Plan returns processing workflow", name_ar: "خطط سير عمل معالجة المرتجعات", detail: "Returns average 30% in fashion ecommerce. Define: return window, condition requirements, restocking process (inspect → repackage → back to inventory within 24–48 hours), and refund timeline.", detail_ar: "المرتجعات متوسطها 30% في أزياء الإيكوميرس. حدد: نافذة الإرجاع، شروط الحالة، عملية إعادة التخزين (فحص ← إعادة تغليف ← رجوع للمخزون خلال 24-48 ساعة)، وجدول الاسترداد." },
+      { name: "Build demand forecasting foundation", name_ar: "ابني أساس توقع الطلب", detail: "Track sell-through rate per SKU weekly from launch. After 30–60 days, you'll have enough data to forecast reorders. Note: fit/color preferences vary by region.", detail_ar: "تتبع معدل البيع لكل SKU أسبوعياً من الإطلاق. بعد 30-60 يوم، هيبقى عندك بيانات كافية لتوقع إعادة الطلبات. ملاحظة: تفضيلات المقاس/اللون بتختلف حسب المنطقة." },
+      { name: "Plan dead stock strategy", name_ar: "خطط لاستراتيجية المخزون الميت", detail: "Define markdown cadence (e.g., 30% off after 90 days, 50% off after 180 days). Identify outlet channels: flash sales, sample sales, B2B liquidation, or donation (tax deductible).", detail_ar: "حدد إيقاع التخفيضات (مثلاً 30% بعد 90 يوم، 50% بعد 180 يوم). حدد قنوات التصريف: فلاش سيلز، سامبل سيلز، تصفية B2B، أو تبرع (معفى ضريبياً)." },
+    ]
+  },
+  {
+    title: "Ecommerce Store Setup", title_ar: "تجهيز متجر الإيكوميرس",
+    subtitle: "Build and configure your Shopify store with all core systems operational.",
+    subtitle_ar: "ابني وجهّز متجرك على Shopify بكل الأنظمة الأساسية شغالة.",
+    why: "Your website is your flagship store. A poorly configured store with slow checkout, unclear shipping costs, or missing policies will kill conversion regardless of how good your product is.",
+    why_ar: "موقعك هو متجرك الرئيسي. متجر مجهّز غلط بتشيك أوت بطيء أو تكاليف شحن مش واضحة أو سياسات ناقصة هيقتل التحويل مهما كان منتجك كويس.",
+    tasks: [
+      { name: "Purchase & install theme", name_ar: "اشتري وركّب الثيم", detail: "Choose a fashion-optimized theme (e.g., Satoshi, Dawn, Impulse, Prestige). Prioritize: mobile-first design, fast page speed, visual storytelling, and minimal layout.", detail_ar: "اختار ثيم مُحسّن للأزياء (مثل Satoshi, Dawn, Impulse, Prestige). الأولوية: تصميم موبايل أولاً، سرعة صفحة، سرد بصري، وتخطيط بسيط." },
+      { name: "Connect domain", name_ar: "وصّل الدومين", detail: "Point your domain DNS to Shopify. Enable SSL (automatic on Shopify). Set up email forwarding (hello@, support@, info@).", detail_ar: "وجّه DNS الدومين لـ Shopify. فعّل SSL (تلقائي على Shopify). جهّز تحويل الإيميل (hello@, support@, info@)." },
+      { name: "Set up payment gateway", name_ar: "جهّز بوابة الدفع", detail: "Enable Shopify Payments (lowest fees). Add Shop Pay, Apple Pay, Google Pay for express checkout. Consider adding Klarna/Afterpay—BNPL is the #1 payment method for 33% of fashion shoppers.", detail_ar: "فعّل Shopify Payments (أقل رسوم). أضف Shop Pay وApple Pay وGoogle Pay للدفع السريع. فكّر في Klarna/Afterpay—الـ BNPL طريقة الدفع #1 لـ 33% من متسوقي الأزياء." },
+      { name: "Configure shipping rules", name_ar: "اظبط قواعد الشحن", detail: "Set shipping zones, rates, and free shipping threshold. Offer calculated rates or flat rate. Set up local delivery/pickup if applicable.", detail_ar: "حدد مناطق الشحن والأسعار وعتبة الشحن المجاني. قدّم أسعار محسوبة أو سعر ثابت. جهّز التوصيل المحلي/الاستلام لو ينفع." },
+      { name: "Configure tax settings", name_ar: "اظبط إعدادات الضرائب", detail: "Enable Shopify's automatic tax calculation. Verify nexus states. Register for sales tax in states where you have nexus.", detail_ar: "فعّل حساب الضرائب التلقائي في Shopify. تحقق من ولايات الـ nexus. سجّل لضريبة المبيعات في الولايات اللي عندك فيها nexus." },
+      { name: "Write and publish store policies", name_ar: "اكتب وانشر سياسات المتجر", detail: "Required: Privacy Policy, Terms of Service, Refund/Return Policy, Shipping Policy. Shopify provides templates—customize to your specifics.", detail_ar: "مطلوب: سياسة الخصوصية، شروط الخدمة، سياسة الاسترداد/الإرجاع، سياسة الشحن. Shopify بيوفر قوالب—خصصها لتفاصيلك." },
+      { name: "Set up transactional emails", name_ar: "جهّز الإيميلات التلقائية", detail: "Customize order confirmation, shipping confirmation, and delivery notification emails with brand styling. These have 60–80% open rates—use them as brand touchpoints.", detail_ar: "خصص إيميلات تأكيد الطلب وتأكيد الشحن وإشعار التوصيل بتصميم البراند. دول عندهم 60-80% معدل فتح—استخدمهم كنقاط تواصل مع البراند." },
+      { name: "Install essential apps only", name_ar: "ركّب التطبيقات الأساسية بس", detail: "Reviews (Judge.me), Analytics (GA4 + Clarity), Email (Klaviyo), Sizing (Kiwi or FitEz). Avoid app bloat—every app adds load time and complexity.", detail_ar: "التقييمات (Judge.me)، التحليلات (GA4 + Clarity)، الإيميل (Klaviyo)، المقاسات (Kiwi أو FitEz). تجنب تكدس التطبيقات—كل تطبيق بيزود وقت التحميل والتعقيد." },
+      { name: "Test full purchase flow", name_ar: "اختبر مسار الشراء الكامل", detail: "Place test orders across desktop and mobile. Verify: add to cart, discount codes, shipping calculation, checkout, payment processing, order confirmation, fulfillment notification.", detail_ar: "اعمل طلبات اختبارية على الديسكتوب والموبايل. تحقق من: الإضافة للسلة، أكواد الخصم، حساب الشحن، التشيك أوت، معالجة الدفع، تأكيد الطلب، إشعار التنفيذ." },
+    ]
+  },
+  {
+    title: "Website Structure & UX", title_ar: "هيكل الموقع وتجربة المستخدم",
+    subtitle: "Design pages that convert browsers into buyers with clear navigation and confidence-building elements.",
+    subtitle_ar: "صمم صفحات بتحوّل الزوار لمشترين بتنقل واضح وعناصر بناء ثقة.",
+    why: "Product images drive 93% of purchase decisions. Sizing uncertainty is the #1 reason for cart abandonment in fashion. Products with 5+ reviews convert 270% better than those with zero.",
+    why_ar: "صور المنتج بتقود 93% من قرارات الشراء. عدم اليقين من المقاس هو السبب #1 لترك السلة في الأزياء. المنتجات اللي عندها 5+ تقييمات بتحوّل 270% أحسن من اللي عندها صفر.",
+    tasks: [
+      { name: "Build homepage", name_ar: "ابني الصفحة الرئيسية", detail: "Hero image/video with clear value proposition. Featured collection. Social proof. Brand story teaser. Email capture. Mobile: optimize for thumb-scroll browsing.", detail_ar: "صورة/فيديو Hero بعرض قيمة واضح. كولكشن مميز. إثبات اجتماعي. تشويقة لقصة البراند. التقاط إيميلات. موبايل: حسّن للتصفح بالإبهام." },
+      { name: "Build collection/shop pages", name_ar: "ابني صفحات الكولكشن/المتجر", detail: "Filter by size, color, price, category. Sort by new, bestselling, price. Show quick-view on hover. Lazy-load images for speed.", detail_ar: "فلترة بالمقاس واللون والسعر والفئة. ترتيب بالجديد والأكثر مبيعاً والسعر. عرض سريع عند التحويم. تحميل كسول للصور للسرعة." },
+      { name: "Build product pages (critical)", name_ar: "ابني صفحات المنتج (حرج)", detail: "High-quality images (6–8 per product), fabric description, fit guide, care instructions, size chart, reviews. Add \"styled with\" product recommendations for upsell.", detail_ar: "صور عالية الجودة (6-8 لكل منتج)، وصف القماش، دليل الفيت، تعليمات العناية، جدول المقاسات، التقييمات. أضف توصيات \"اتنسق مع\" للبيع الإضافي." },
+      { name: "Build About page", name_ar: "ابني صفحة عنّا", detail: "Tell the brand story. Show the humans behind it. Explain your values, materials, and process. This page builds emotional connection.", detail_ar: "احكي قصة البراند. وري الناس اللي وراه. اشرح قيمك وخاماتك وعمليتك. الصفحة دي بتبني ارتباط عاطفي." },
+      { name: "Build size guide page", name_ar: "ابني صفحة دليل المقاسات", detail: "Include measurement instructions (how to measure yourself), size chart per category, fit descriptions (slim, regular, relaxed), and model measurements for reference.", detail_ar: "ضمّن تعليمات القياس (إزاي تقيس نفسك)، جدول مقاسات لكل فئة، وصف الفيت (ضيق، عادي، واسع)، ومقاسات الموديل للمرجعية." },
+      { name: "Build Contact & FAQ pages", name_ar: "ابني صفحات التواصل والأسئلة الشائعة", detail: "FAQ covering: shipping times, returns, sizing, care, materials, wholesale inquiries. Contact form + email. Consider live chat post-launch.", detail_ar: "أسئلة شائعة تغطي: أوقات الشحن، المرتجعات، المقاسات، العناية، الخامات، استفسارات الجملة. فورم تواصل + إيميل. فكّر في شات مباشر بعد الإطلاق." },
+      { name: "Optimize page speed", name_ar: "حسّن سرعة الصفحة", detail: "Compress images (WebP format), minimize apps, use lazy loading, enable browser caching. Target: <3 second load time. Every 1-second delay reduces conversions by 7%.", detail_ar: "اضغط الصور (صيغة WebP)، قلل التطبيقات، استخدم التحميل الكسول، فعّل تخزين المتصفح. الهدف: أقل من 3 ثواني. كل ثانية تأخير بتقلل التحويلات 7%." },
+      { name: "Implement trust signals", name_ar: "طبّق إشارات الثقة", detail: "Add: secure payment badges, return guarantee, shipping timeline, customer reviews, Instagram feed integration, press mentions if available.", detail_ar: "أضف: شارات دفع آمن، ضمان الإرجاع، جدول الشحن، تقييمات العملاء، تكامل فيد إنستجرام، ذكر صحفي لو متاح." },
+    ]
+  },
+  {
+    title: "Product Photography & Visual Content", title_ar: "تصوير المنتجات والمحتوى البصري",
+    subtitle: "Shoot professional product and lifestyle imagery—this is where fashion brands succeed or fail.",
+    subtitle_ar: "صوّر صور منتجات وصور لايف ستايل احترافية—هنا براندات الأزياء بتنجح أو بتفشل.",
+    why: "Fashion is a visual category—your photos ARE the product online. 93% of purchase decisions in fashion ecommerce are driven by imagery. Budget 10–15% of launch costs on photography.",
+    why_ar: "الأزياء فئة بصرية—صورك هي المنتج أونلاين. 93% من قرارات الشراء في إيكوميرس الأزياء بتتحرك بالصور. خصص 10-15% من تكاليف الإطلاق للتصوير.",
+    tasks: [
+      { name: "Plan shot list", name_ar: "خطط قائمة اللقطات", detail: "Per product: front, back, close-up fabric detail, model lifestyle (minimum 4 shots). Per collection: campaign hero image, styled outfits, behind-the-scenes. Total: at least 30+ images at launch.", detail_ar: "لكل منتج: أمام، خلف، تفاصيل قماش قريبة، لايف ستايل موديل (4 لقطات كحد أدنى). لكل كولكشن: صورة هيرو الحملة، أوتفتس منسقة، خلف الكواليس. الإجمالي: 30+ صورة على الأقل." },
+      { name: "Shoot studio/e-comm photos", name_ar: "صوّر صور الاستوديو/الإيكوميرس", detail: "Clean white or neutral background. Focus on cut, silhouette, and construction. Consistent lighting across all products.", detail_ar: "خلفية بيضاء أو محايدة نظيفة. ركّز على القصة والـ silhouette والتصنيع. إضاءة متسقة عبر كل المنتجات." },
+      { name: "Shoot lifestyle photos", name_ar: "صوّر صور لايف ستايل", detail: "Real-world styling in environments matching your brand aesthetic. Show the garment in context—how someone would actually wear it.", detail_ar: "تنسيق حقيقي في بيئات تطابق جمالية البراند. وري القطعة في سياقها—إزاي حد هيلبسها فعلاً." },
+      { name: "Shoot video content", name_ar: "صوّر محتوى فيديو", detail: "Short product videos (15–30 sec) showing movement and drape. Behind-the-scenes manufacturing footage. Vertical format for TikTok/Reels.", detail_ar: "فيديوهات منتج قصيرة (15-30 ثانية) تبين الحركة والانسدال. لقطات خلف الكواليس من التصنيع. تنسيق رأسي لـ TikTok/Reels." },
+      { name: "Post-production & editing", name_ar: "ما بعد الإنتاج والتعديل", detail: "Color-correct for accuracy (returns spike when colors don't match). Retouch minimally—authenticity builds trust. Export in multiple sizes: web (2000px), social (1080px), thumbnail (400px).", detail_ar: "صحح الألوان للدقة (المرتجعات بتزيد لما الألوان ما تطابقش). عدّل بالحد الأدنى—الأصالة بتبني ثقة. صدّر بأحجام متعددة: ويب (2000px)، سوشيال (1080px)، مصغرة (400px)." },
+      { name: "Create a content bank", name_ar: "اعمل بنك محتوى", detail: "Goal: 30+ pieces of content before launch. Mix: product flatlays, lifestyle shots, detail close-ups, video clips, behind-the-scenes.", detail_ar: "الهدف: 30+ قطعة محتوى قبل الإطلاق. مزيج: فلات ليز منتجات، لقطات لايف ستايل، تفاصيل قريبة، مقاطع فيديو، خلف الكواليس." },
+    ]
+  },
+  {
+    title: "Email Marketing Setup", title_ar: "تجهيز التسويق بالإيميل",
+    subtitle: "Build your email list and set up automated flows before launch.",
+    subtitle_ar: "ابني قائمة إيميلاتك وجهّز الفلوهات الأوتوماتيكية قبل الإطلاق.",
+    why: "Email marketing delivers the highest ROI of any channel for ecommerce ($36–$42 per $1 spent). Automated flows generate revenue on autopilot. Start collecting emails weeks before launch.",
+    why_ar: "التسويق بالإيميل بيحقق أعلى ROI من أي قناة للإيكوميرس ($36-$42 لكل $1 اتصرف). الفلوهات الأوتوماتيكية بتولّد إيراد على الأوتوبايلوت. ابدأ جمع إيميلات أسابيع قبل الإطلاق.",
+    tasks: [
+      { name: "Set up email platform", name_ar: "جهّز منصة الإيميل", detail: "Klaviyo (Shopify-native integration, best for ecommerce). Connect to Shopify. Configure sending domain (DKIM/SPF/DMARC) for deliverability.", detail_ar: "Klaviyo (تكامل أصلي مع Shopify، الأفضل للإيكوميرس). وصّل بـ Shopify. اظبط دومين الإرسال (DKIM/SPF/DMARC) للوصولية." },
+      { name: "Create pre-launch landing page", name_ar: "اعمل صفحة هبوط ما قبل الإطلاق", detail: "Simple page with brand teaser, value prop, and email capture for early access. Run this 4–8 weeks before launch. Goal: 500–1,000 emails before launch day.", detail_ar: "صفحة بسيطة بتشويقة البراند وعرض القيمة والتقاط إيميلات للوصول المبكر. شغّلها 4-8 أسابيع قبل الإطلاق. الهدف: 500-1,000 إيميل قبل يوم الإطلاق." },
+      { name: "Build welcome flow", name_ar: "ابني فلو الترحيب", detail: "3–5 email sequence triggered on signup: brand story → product preview → social proof → early access offer. Space 1–2 days apart. Target: 25%+ open rate.", detail_ar: "سلسلة 3-5 إيميلات تتفعّل عند التسجيل: قصة البراند ← بريفيو منتج ← إثبات اجتماعي ← عرض وصول مبكر. فاصل 1-2 يوم. الهدف: 25%+ معدل فتح." },
+      { name: "Build abandoned cart flow", name_ar: "ابني فلو السلة المتروكة", detail: "3-email sequence: reminder (1 hour) → social proof + urgency (24 hours) → final nudge with incentive (48 hours). Recovers 5–15% of abandoned carts.", detail_ar: "سلسلة 3 إيميلات: تذكير (ساعة) ← إثبات اجتماعي + إلحاح (24 ساعة) ← دفعة أخيرة بحافز (48 ساعة). بتسترد 5-15% من السلات المتروكة." },
+      { name: "Build post-purchase flow", name_ar: "ابني فلو ما بعد الشراء", detail: "Order confirmation → shipping update → delivery follow-up → review request (7 days) → cross-sell (14 days).", detail_ar: "تأكيد الطلب ← تحديث الشحن ← متابعة التوصيل ← طلب تقييم (7 أيام) ← بيع تكميلي (14 يوم)." },
+      { name: "Set up website popup", name_ar: "جهّز بوب أب الموقع", detail: "Timed popup (10–15 seconds or scroll-based) offering 10–15% first purchase discount for email signup. Target: 3–5% popup conversion rate.", detail_ar: "بوب أب بتوقيت (10-15 ثانية أو بالسكرول) بيقدم 10-15% خصم أول شراء مقابل الإيميل. الهدف: 3-5% معدل تحويل البوب أب." },
+      { name: "Plan launch email sequence", name_ar: "خطط سلسلة إيميلات الإطلاق", detail: "Pre-launch tease (1 week out) → launch announcement → social proof follow-up (day 2) → last call for launch offer (day 5–7).", detail_ar: "تشويقة ما قبل الإطلاق (أسبوع قبل) ← إعلان الإطلاق ← متابعة إثبات اجتماعي (يوم 2) ← آخر فرصة لعرض الإطلاق (يوم 5-7)." },
+    ]
+  },
+  {
+    title: "Social Media Setup", title_ar: "تجهيز السوشيال ميديا",
+    subtitle: "Establish presence on key platforms and build an audience before launch.",
+    subtitle_ar: "أسس وجودك على المنصات الرئيسية وابني جمهور قبل الإطلاق.",
+    why: "Social media is the discovery engine for fashion brands. 69.4M Americans shop on Facebook, 47.5M on Instagram, and 37.8M on TikTok. Your goal pre-launch is to build anticipation and a following that converts on day one.",
+    why_ar: "السوشيال ميديا هي محرك الاكتشاف لبراندات الأزياء. 69.4 مليون أمريكي بيتسوقوا على فيسبوك، 47.5 مليون على إنستجرام، و37.8 مليون على تيك توك. هدفك قبل الإطلاق: ابني ترقب ومتابعين يتحولوا لعملاء من أول يوم.",
+    tasks: [
+      { name: "Secure brand handles", name_ar: "أمّن أسماء البراند", detail: "Claim your brand name on Instagram, TikTok, Pinterest, Facebook, and X. Use identical handles across all platforms.", detail_ar: "احجز اسم البراند على إنستجرام وتيك توك وبينتريست وفيسبوك وX. استخدم نفس الاسم على كل المنصات." },
+      { name: "Create branded profiles", name_ar: "اعمل بروفايلات مبرندة", detail: "Professional profile photo (logo), branded cover images, compelling bio with value prop and CTA, and link to pre-launch page.", detail_ar: "صورة بروفايل احترافية (اللوجو)، صور غلاف مبرندة، بايو جذاب بعرض القيمة والـ CTA، ولينك لصفحة ما قبل الإطلاق." },
+      { name: "Plan content pillars", name_ar: "خطط أعمدة المحتوى", detail: "Define 3–5 content categories that rotate: product showcase, behind-the-scenes, styling tips, brand values/story, user-generated content.", detail_ar: "حدد 3-5 فئات محتوى تدور: عرض منتجات، خلف الكواليس، نصائح تنسيق، قيم/قصة البراند، محتوى المستخدمين." },
+      { name: "Create content calendar", name_ar: "اعمل تقويم محتوى", detail: "Plan 4–6 weeks of content. Post frequency: Instagram 4–5x/week, TikTok 3–5x/week, Pinterest 10–15 pins/week.", detail_ar: "خطط 4-6 أسابيع محتوى. تكرار النشر: إنستجرام 4-5 مرات/أسبوع، تيك توك 3-5 مرات/أسبوع، بينتريست 10-15 بن/أسبوع." },
+      { name: "Upload first 9–12 posts", name_ar: "ارفع أول 9-12 بوست", detail: "Build a cohesive grid on Instagram before launch announcement. Mix product, lifestyle, and brand story content.", detail_ar: "ابني جريد متماسك على إنستجرام قبل إعلان الإطلاق. امزج محتوى المنتج واللايف ستايل وقصة البراند." },
+      { name: "Set up Instagram/Facebook Shop", name_ar: "جهّز متجر إنستجرام/فيسبوك", detail: "Connect Shopify catalog to Meta Commerce Manager. Tag products in posts and stories. Shopping-enabled posts convert 4–7x better.", detail_ar: "وصّل كاتالوج Shopify بـ Meta Commerce Manager. تاج المنتجات في البوستات والستوريز. البوستات اللي فيها تسوق بتحوّل 4-7 أضعاف أحسن." },
+      { name: "Set up TikTok Shop", name_ar: "جهّز TikTok Shop", detail: "Connect Shopify to TikTok Shop. Video shopping ads achieve 3–6x ROAS for fashion. Start with organic content to test what resonates.", detail_ar: "وصّل Shopify بـ TikTok Shop. إعلانات الفيديو شوبينج بتحقق 3-6x ROAS للأزياء. ابدأ بمحتوى عضوي عشان تختبر إيه اللي بيشتغل." },
+      { name: "Build a Pinterest strategy", name_ar: "ابني استراتيجية بينتريست", detail: "Create boards that reflect your brand aesthetic. Pin product images with shoppable links. Pinterest users are 7x more likely to purchase discovered products.", detail_ar: "اعمل بوردات تعكس جمالية البراند. ثبّت صور منتجات بلينكات تسوق. مستخدمي بينتريست احتمال شراءهم 7 أضعاف للمنتجات المكتشفة." },
+    ]
+  },
+  {
+    title: "Launch Strategy", title_ar: "استراتيجية الإطلاق",
+    subtitle: "Execute a phased launch—soft launch first to test systems, then go public with momentum.",
+    subtitle_ar: "نفّذ إطلاق على مراحل—سوفت لانش الأول عشان تختبر الأنظمة، بعدين إطلاق رسمي بزخم.",
+    why: "A soft launch catches broken checkout flows, shipping miscalculations, and UX friction before your big moment. Your launch window is narrow—make it count.",
+    why_ar: "السوفت لانش بيمسك مشاكل التشيك أوت وأخطاء حساب الشحن والاحتكاك في الـ UX قبل لحظتك الكبيرة. نافذة الإطلاق ضيقة—استغلها.",
+    tasks: [
+      { name: "Execute soft launch", name_ar: "نفّذ السوفت لانش", detail: "Open store to friends, family, and email list only. Process 20–50 real orders. Test: checkout flow, payment processing, fulfillment speed, shipping accuracy, email automations, and return process.", detail_ar: "افتح المتجر للأصحاب والعيلة وقائمة الإيميلات بس. عالج 20-50 طلب حقيقي. اختبر: مسار التشيك أوت، معالجة الدفع، سرعة التنفيذ، دقة الشحن، أتمتة الإيميلات، وعملية الإرجاع." },
+      { name: "Gather and act on feedback", name_ar: "اجمع التعليقات واتصرف", detail: "Survey soft launch customers on: website experience, product quality, fit accuracy, packaging impression, shipping speed. Fix issues before public launch.", detail_ar: "استطلع عملاء السوفت لانش عن: تجربة الموقع، جودة المنتج، دقة المقاس، انطباع التغليف، سرعة الشحن. صلّح المشاكل قبل الإطلاق العام." },
+      { name: "Prepare launch assets", name_ar: "جهّز أصول الإطلاق", detail: "Launch announcement email, social media posts (platform-specific), press release, influencer kits, ad creatives. Pre-schedule everything possible.", detail_ar: "إيميل إعلان الإطلاق، بوستات سوشيال (مخصصة لكل منصة)، بيان صحفي، كيتات مؤثرين، إبداعات إعلانية. جدول كل حاجة ممكنة مسبقاً." },
+      { name: "Seed influencers (2–4 weeks before)", name_ar: "ابعت منتجات للمؤثرين (2-4 أسابيع قبل)", detail: "Send product to 15–25 micro-influencers (5K–50K followers) in your niche. Product seeding delivers 3–8x ROI.", detail_ar: "ابعت منتجات لـ 15-25 ميكرو إنفلونسر (5K-50K متابع) في نيشك. الـ product seeding بيحقق 3-8x ROI." },
+      { name: "Execute public launch", name_ar: "نفّذ الإطلاق العام", detail: "Go live on all channels simultaneously. Send launch email to full list. Post across social. Activate any PR or influencer partnerships.", detail_ar: "اعمل لايف على كل القنوات في نفس الوقت. ابعت إيميل الإطلاق للقائمة الكاملة. انشر على كل السوشيال. فعّل أي شراكات PR أو مؤثرين." },
+      { name: "Offer limited launch incentive", name_ar: "قدّم حافز إطلاق محدود", detail: "Create urgency: first 50 customers get free shipping, launch-exclusive colorway, or early access to next drop.", detail_ar: "اعمل إلحاح: أول 50 عميل يحصلوا على شحن مجاني، لون حصري للإطلاق، أو وصول مبكر للدروب الجاي." },
+      { name: "Monitor launch metrics hourly", name_ar: "تابع مقاييس الإطلاق كل ساعة", detail: "Track: site traffic, conversion rate, add-to-cart rate, checkout completion, email signups, social engagement, and inventory levels.", detail_ar: "تتبع: زيارات الموقع، معدل التحويل، معدل الإضافة للسلة، إتمام التشيك أوت، تسجيلات الإيميل، تفاعل السوشيال، ومستويات المخزون." },
+    ]
+  },
+  {
+    title: "Paid Advertising", title_ar: "الإعلانات المدفوعة",
+    subtitle: "Start performance marketing once organic traction proves product-market fit.",
+    subtitle_ar: "ابدأ التسويق الأدائي بعد ما الجذب العضوي يثبت الـ product-market fit.",
+    why: "Don't run paid ads before you have: (1) a converting website (>1.5% conversion rate), (2) proven product demand from organic sales, and (3) enough creative assets. Median fashion ROAS in 2026 is 2.18x on Meta. UGC content delivers 24% higher ROAS than studio ads.",
+    why_ar: "ما تشغلش إعلانات مدفوعة قبل ما يبقى عندك: (1) موقع بيحوّل (أكتر من 1.5% معدل تحويل)، (2) طلب مثبت من المبيعات العضوية، و(3) أصول إبداعية كافية. متوسط ROAS الأزياء في 2026 هو 2.18x على Meta. محتوى الـ UGC بيحقق ROAS أعلى 24%.",
+    tasks: [
+      { name: "Set up tracking & attribution", name_ar: "جهّز التتبع والإسناد", detail: "Install Meta Pixel, TikTok Pixel, Google Analytics 4, and server-side tracking. Without proper attribution, you're flying blind.", detail_ar: "ركّب Meta Pixel وTikTok Pixel وGoogle Analytics 4 والتتبع من جانب السيرفر. من غير إسناد صح، إنت بتطير أعمى." },
+      { name: "Start with Meta Ads", name_ar: "ابدأ بإعلانات Meta", detail: "Begin with $30–50/day. Test 3–5 creatives (mix UGC, lifestyle, product). Use Advantage+ shopping campaigns. Expect 2–3x ROAS.", detail_ar: "ابدأ بـ $30-50/يوم. اختبر 3-5 إبداعات (مزيج UGC، لايف ستايل، منتج). استخدم حملات Advantage+ شوبينج. توقع 2-3x ROAS." },
+      { name: "Test TikTok Ads", name_ar: "اختبر إعلانات TikTok", detail: "Video Shopping Ads for direct conversion. UGC-style content outperforms polished ads. Start with $20–30/day. Fashion brands see 3–6x ROAS.", detail_ar: "إعلانات فيديو شوبينج للتحويل المباشر. محتوى بأسلوب UGC بيتفوق على الإعلانات المصقولة. ابدأ بـ $20-30/يوم. براندات الأزياء بتشوف 3-6x ROAS." },
+      { name: "Launch Google Shopping", name_ar: "أطلق Google Shopping", detail: "Set up Google Merchant Center. Submit product feed. Google Shopping delivers 3.4–4.5x ROAS for fashion—highest of any platform.", detail_ar: "جهّز Google Merchant Center. قدّم فيد المنتجات. Google Shopping بيحقق 3.4-4.5x ROAS للأزياء—الأعلى من أي منصة." },
+      { name: "Build retargeting funnels", name_ar: "ابني فانلات إعادة الاستهداف", detail: "Retarget site visitors who didn't purchase (7-day and 30-day windows). Retargeting typically delivers 3–5x higher ROAS than prospecting.", detail_ar: "أعد استهداف زوار الموقع اللي ما اشتروش (نوافذ 7 أيام و30 يوم). إعادة الاستهداف عادة بتحقق 3-5x ROAS أعلى من الاستكشاف." },
+      { name: "Scale budget strategically", name_ar: "وسّع الميزانية استراتيجياً", detail: "Increase spend by 20% every 3–5 days on winning campaigns (>2x ROAS). Kill underperformers fast. Allocate 35–40% of annual budget to Q1 when CPMs are 22% lower.", detail_ar: "زود الصرف 20% كل 3-5 أيام على الحملات الفايزة (أكتر من 2x ROAS). أوقف الضعيفة بسرعة. خصص 35-40% من الميزانية السنوية للربع الأول لما الـ CPMs أقل 22%." },
+      { name: "Build a UGC content pipeline", name_ar: "ابني خط إنتاج محتوى UGC", detail: "Recruit 5–10 UGC creators ($100–$300/video). UGC delivers 48% higher CTR than brand-produced content. Rotate creative every 2–3 weeks.", detail_ar: "وظّف 5-10 صنّاع محتوى UGC ($100-$300/فيديو). الـ UGC بيحقق CTR أعلى 48% من المحتوى اللي بينتجه البراند. غيّر الإبداعات كل 2-3 أسابيع." },
+    ]
+  },
+  {
+    title: "Customer Experience & Retention", title_ar: "تجربة العميل والاحتفاظ",
+    subtitle: "Turn first-time buyers into repeat customers—retention is where fashion brands become profitable.",
+    subtitle_ar: "حوّل المشترين لأول مرة لعملاء متكررين—الاحتفاظ هو المكان اللي براندات الأزياء بتبقى فيه مربحة.",
+    why: "Acquiring a new customer costs 5–7x more than retaining one. Fashion averages 24.4% retention rate. Loyalty program members generate 12–18% more revenue. Companies with strong omnichannel engagement retain 89% of customers vs. 33% for weak implementations.",
+    why_ar: "اكتساب عميل جديد بيكلف 5-7 أضعاف الاحتفاظ بواحد. الأزياء متوسط الاحتفاظ فيها 24.4%. أعضاء برامج الولاء بيولّدوا 12-18% إيراد أكتر. الشركات ذات التفاعل القوي متعدد القنوات بتحتفظ بـ 89% من العملاء مقابل 33% للضعيفة.",
+    tasks: [
+      { name: "Set up customer service system", name_ar: "جهّز نظام خدمة العملاء", detail: "Use Gorgias or Zendesk (Shopify-integrated). Set response time targets: <4 hours for email, <1 hour for chat.", detail_ar: "استخدم Gorgias أو Zendesk (متكامل مع Shopify). حدد أهداف وقت الرد: أقل من 4 ساعات للإيميل، أقل من ساعة للشات." },
+      { name: "Design the unboxing experience", name_ar: "صمم تجربة الأنبوكسنج", detail: "Branded packaging, tissue paper, thank-you card, care instruction card, and a return label. The unboxing moment is the highest-emotion touchpoint.", detail_ar: "تغليف مبرند، تيشو، كارت شكر، كارت تعليمات العناية، وليبل إرجاع. لحظة الأنبوكسنج هي أعلى نقطة تواصل عاطفية." },
+      { name: "Implement review collection", name_ar: "طبّق جمع التقييمات", detail: "Automated review request email 7 days post-delivery. Offer photo review incentive (10% off next order). Products with 5+ reviews convert 270% better.", detail_ar: "إيميل طلب تقييم تلقائي بعد 7 أيام من التوصيل. قدّم حافز للتقييم بالصور (10% خصم على الطلب الجاي). المنتجات ذات 5+ تقييمات بتحوّل 270% أحسن." },
+      { name: "Build a loyalty program", name_ar: "ابني برنامج ولاء", detail: "Launch after reaching 500+ customers. Points for purchases, reviews, referrals, and social follows. Include experiential rewards. Top programs deliver 5.2x ROI.", detail_ar: "أطلقه بعد الوصول لـ 500+ عميل. نقاط للشراء والتقييمات والإحالات والمتابعات. ضمّن مكافآت تجريبية. أفضل البرامج بتحقق 5.2x ROI." },
+      { name: "Set up referral program", name_ar: "جهّز برنامج إحالة", detail: "Give $15, get $15 format. Referral customers have 16% higher lifetime value and 37% higher retention.", detail_ar: "صيغة ادي $15 واحصل على $15. عملاء الإحالة عندهم قيمة عمرية أعلى 16% واحتفاظ أعلى 37%." },
+      { name: "Implement post-purchase nurturing", name_ar: "طبّق رعاية ما بعد الشراء", detail: "Email flow: care tips (day 3), styling ideas (day 10), review request (day 14), cross-sell (day 21), VIP preview (day 45).", detail_ar: "فلو إيميل: نصائح عناية (يوم 3)، أفكار تنسيق (يوم 10)، طلب تقييم (يوم 14)، بيع تكميلي (يوم 21)، بريفيو VIP (يوم 45)." },
+      { name: "Track and reduce returns", name_ar: "تتبع وقلل المرتجعات", detail: "Track return reasons by SKU. Implement AI sizing recommendations (reduce returns 15–25%). Returns cost 50–70% more than forward logistics per unit.", detail_ar: "تتبع أسباب الإرجاع لكل SKU. طبّق توصيات مقاسات بالـ AI (تقليل المرتجعات 15-25%). المرتجعات بتكلف 50-70% أكتر من اللوجستيات الأمامية لكل وحدة." },
+      { name: "Measure and improve NPS", name_ar: "قيس وحسّن الـ NPS", detail: "Send Net Promoter Score surveys post-delivery. Target: NPS 50+. Follow up personally with detractors. NPS correlates directly with repeat purchase rate.", detail_ar: "ابعت استطلاعات Net Promoter Score بعد التوصيل. الهدف: NPS 50+. تابع شخصياً مع المنتقدين. الـ NPS مرتبط مباشرة بمعدل إعادة الشراء." },
+    ]
+  },
+  {
+    title: "Offline Retail & Pop-Up Strategy", title_ar: "البيع بالتجزئة والبوب أب",
+    subtitle: "Use temporary retail activations to test physical presence before committing to permanent locations.",
+    subtitle_ar: "استخدم تنشيطات تجزئة مؤقتة لاختبار الوجود المادي قبل الالتزام بمواقع دائمة.",
+    why: "The pop-up industry generated $15.6B in 2026. Pop-ups let you test markets, build local communities, and gather in-person feedback at a fraction of permanent retail cost. 75% of BOPIS customers make additional in-store purchases.",
+    why_ar: "صناعة البوب أب ولّدت $15.6 مليار في 2026. البوب أبات بتخليك تختبر الأسواق وتبني مجتمعات محلية وتجمع فيدباك شخصي بجزء من تكلفة التجزئة الدائمة. 75% من عملاء BOPIS بيعملوا مشتريات إضافية في المتجر.",
+    tasks: [
+      { name: "Define pop-up objectives", name_ar: "حدد أهداف البوب أب", detail: "Are you testing a market, building brand awareness, clearing inventory, or testing permanent retail? Each goal shapes location, duration (1 day to 3 months), and investment.", detail_ar: "هل بتختبر سوق، بتبني وعي بالبراند، بتصفّي مخزون، أو بتختبر تجزئة دائمة؟ كل هدف بيشكل الموقع والمدة (يوم واحد لـ 3 شهور) والاستثمار." },
+      { name: "Select location strategy", name_ar: "اختار استراتيجية الموقع", detail: "Options: standalone space, pop-in within existing retailer, mobile setup (markets/events), or partnership with complementary brand.", detail_ar: "الخيارات: مساحة مستقلة، بوب إن داخل محل موجود، سيت أب متنقل (أسواق/فعاليات)، أو شراكة مع براند مكمّل." },
+      { name: "Set up POS system", name_ar: "جهّز نظام الـ POS", detail: "Use Shopify POS for unified inventory across online and offline. Sync inventory in real-time. Accept card payments, mobile pay, and cash.", detail_ar: "استخدم Shopify POS لمخزون موحد أونلاين وأوفلاين. زامن المخزون لحظياً. اقبل الدفع بالكارت والموبايل والكاش." },
+      { name: "Design the physical experience", name_ar: "صمم التجربة المادية", detail: "Visual merchandising that matches online brand aesthetic. Create Instagram-worthy moments. Display size guide. Enable try-on. Collect emails via iPad signup at checkout.", detail_ar: "عرض بصري يطابق جمالية البراند أونلاين. اعمل لحظات تستاهل إنستجرام. اعرض دليل المقاسات. مكّن التجربة. اجمع إيميلات عبر تسجيل iPad عند الكاشير." },
+      { name: "Plan BOPIS", name_ar: "خطط لـ BOPIS", detail: "If running extended pop-ups, enable in-store pickup from online orders. 75% of BOPIS customers make additional purchases at pickup.", detail_ar: "لو شغّال بوب أبات ممتدة، فعّل الاستلام من المتجر للطلبات الأونلاين. 75% من عملاء BOPIS بيعملوا مشتريات إضافية عند الاستلام." },
+      { name: "Implement unified inventory", name_ar: "طبّق مخزون موحد", detail: "Single inventory pool across online store and physical locations. Shopify POS syncs automatically. Prevents overselling.", detail_ar: "مخزون واحد عبر المتجر الأونلاين والمواقع المادية. Shopify POS بيزامن تلقائياً. بيمنع البيع الزائد." },
+      { name: "Evaluate permanent retail readiness", name_ar: "قيّم جاهزية التجزئة الدائمة", detail: "Consider permanent retail when: online revenue exceeds $500K+/year, repeat customer rate is >25%, you have a proven market in a specific geography.", detail_ar: "فكّر في تجزئة دائمة لما: الإيرادات الأونلاين تتجاوز $500K+/سنة، معدل العملاء المتكررين أكتر من 25%، عندك سوق مثبت في جغرافيا محددة." },
+      { name: "Plan wholesale/B2B channel", name_ar: "خطط لقناة الجملة/B2B", detail: "Prepare a wholesale line sheet with product images, wholesale pricing (typically 50% of retail), MOQs per style, and order terms.", detail_ar: "جهّز ورقة بيانات الجملة بصور المنتجات وأسعار الجملة (عادة 50% من التجزئة) والـ MOQs لكل ستايل وشروط الطلب." },
+    ]
+  },
+  {
+    title: "Omnichannel Operations", title_ar: "عمليات متعددة القنوات",
+    subtitle: "Integrate all channels into a unified system as you grow beyond DTC ecommerce.",
+    subtitle_ar: "ادمج كل القنوات في نظام موحد لما تكبر أبعد من الـ DTC إيكوميرس.",
+    why: "Retailers with unified customer data see 15–25% higher customer lifetime value. Multi-channel distribution creates accounting complexity—different margin profiles, payment terms, and return liabilities.",
+    why_ar: "التجار اللي عندهم بيانات عملاء موحدة بيشوفوا 15-25% قيمة عمرية أعلى للعميل. التوزيع متعدد القنوات بيعمل تعقيد محاسبي—هوامش مختلفة وشروط دفع ومسؤوليات إرجاع مختلفة.",
+    tasks: [
+      { name: "Unify customer data", name_ar: "وحّد بيانات العملاء", detail: "Consolidate customer profiles from Shopify, email, POS, and social into a single CRM view.", detail_ar: "جمّع بروفايلات العملاء من Shopify والإيميل والـ POS والسوشيال في عرض CRM واحد." },
+      { name: "Implement omnichannel returns", name_ar: "طبّق مرتجعات متعددة القنوات", detail: "Allow returns from any channel (buy online, return in-store and vice versa). Unified returns reduce friction and recover more inventory.", detail_ar: "اسمح بالمرتجعات من أي قناة (اشتري أونلاين، رجّع في المتجر والعكس). المرتجعات الموحدة بتقلل الاحتكاك وبتسترد مخزون أكتر." },
+      { name: "Set up multi-location inventory", name_ar: "جهّز مخزون متعدد المواقع", detail: "If selling via multiple warehouses, pop-ups, and marketplaces: implement centralized inventory management.", detail_ar: "لو بتبيع عبر مخازن متعددة وبوب أبات وماركت بليسات: طبّق إدارة مخزون مركزية." },
+      { name: "Consider marketplace expansion", name_ar: "فكّر في التوسع في الماركت بليسات", detail: "Evaluate Amazon Fashion, ASOS Marketplace, Nordstrom, or Zalando. Each has 15–20% commission and different brand control trade-offs.", detail_ar: "قيّم Amazon Fashion وASOS Marketplace وNordstrom أو Zalando. كل واحد عنده عمولة 15-20% ومقايضات مختلفة في التحكم بالبراند." },
+      { name: "Implement ERP/OMS as you scale", name_ar: "طبّق ERP/OMS لما تكبر", detail: "Once handling 100+ orders/day across multiple channels, consider an Order Management System. Options: Shopify Plus, NetSuite, DEAR Inventory, or Cin7.", detail_ar: "لما توصل لـ 100+ طلب/يوم عبر قنوات متعددة، فكّر في نظام إدارة الطلبات. الخيارات: Shopify Plus, NetSuite, DEAR Inventory, أو Cin7." },
+      { name: "Track channel-level P&L", name_ar: "تتبع أرباح وخسائر كل قناة", detail: "Monitor gross margin, customer acquisition cost, return rate, and contribution margin per channel.", detail_ar: "تابع هامش الربح الإجمالي، تكلفة اكتساب العميل، معدل الإرجاع، وهامش المساهمة لكل قناة." },
+    ]
+  },
+  {
+    title: "Financial Management & Pricing", title_ar: "الإدارة المالية والتسعير",
+    subtitle: "Set pricing that covers true costs, maintains margins, and supports growth.",
+    subtitle_ar: "حدد أسعار تغطي التكاليف الحقيقية، تحافظ على الهوامش، وتدعم النمو.",
+    why: "Fashion brands target 60–70% gross margin, 20–30% operating margin, and 10–20% net profit. A typical flow: $20 cost → $40 wholesale → $88 retail. Cash flow—not revenue—is what kills fashion startups.",
+    why_ar: "براندات الأزياء بتستهدف 60-70% هامش إجمالي، 20-30% هامش تشغيل، و10-20% صافي ربح. مسار نموذجي: $20 تكلفة ← $40 جملة ← $88 تجزئة. الكاش فلو—مش الإيرادات—هو اللي بيقتل ستارت أبات الأزياء.",
+    tasks: [
+      { name: "Calculate true product cost", name_ar: "احسب تكلفة المنتج الحقيقية", detail: "Include: fabric, trims, labor, packaging, duties/tariffs, shipping to warehouse, defect/waste rate (add 3–5%), and payment processing fees. Most brands undercount by 15–20%.", detail_ar: "ضمّن: القماش، التشطيبات، العمالة، التغليف، الرسوم/الجمارك، الشحن للمخزن، معدل العيوب/الهدر (أضف 3-5%)، ورسوم معالجة الدفع. أغلب البراندات بتقلل الحساب بـ 15-20%." },
+      { name: "Set pricing strategy", name_ar: "حدد استراتيجية التسعير", detail: "Cost × 2.0–2.5 = wholesale price. Wholesale × 2.2–2.5 = retail price. Validate against competitor pricing and perceived value.", detail_ar: "التكلفة × 2.0-2.5 = سعر الجملة. الجملة × 2.2-2.5 = سعر التجزئة. تحقق مقابل أسعار المنافسين والقيمة المُدركة." },
+      { name: "Build a cash flow forecast", name_ar: "ابني توقع كاش فلو", detail: "Map monthly: inventory purchases (largest outflow), operating expenses, marketing spend, revenue projections. Fashion has long cash conversion cycles.", detail_ar: "ارسم شهرياً: مشتريات المخزون (أكبر تدفق خارج)، المصاريف التشغيلية، الصرف التسويقي، توقعات الإيراد. الأزياء عندها دورات تحويل كاش طويلة." },
+      { name: "Set up financial reporting", name_ar: "جهّز التقارير المالية", detail: "Track monthly: revenue, COGS, gross margin %, marketing spend (% of revenue), operating expenses, net profit, inventory turnover, and average order value.", detail_ar: "تتبع شهرياً: الإيراد، COGS، نسبة الهامش الإجمالي، الصرف التسويقي (% من الإيراد)، المصاريف التشغيلية، صافي الربح، دوران المخزون، ومتوسط قيمة الطلب." },
+      { name: "Plan markdown strategy", name_ar: "خطط استراتيجية التخفيضات", detail: "Never discount more than necessary—heavy discounting trains customers to wait for sales. End-of-season: 20% after 60 days, 40% after 120 days.", detail_ar: "ما تخفّضش أكتر من اللازم—التخفيض الكتير بيدرّب العملاء يستنوا الأوكازيون. آخر الموسم: 20% بعد 60 يوم، 40% بعد 120 يوم." },
+      { name: "Budget for marketing spend", name_ar: "خصص ميزانية التسويق", detail: "Allocate 15–25% of projected revenue for marketing in year one. Split: 50% paid ads, 20% influencer/seeding, 15% email/content, 15% tools.", detail_ar: "خصص 15-25% من الإيراد المتوقع للتسويق في السنة الأولى. التقسيم: 50% إعلانات مدفوعة، 20% مؤثرين/سيدينج، 15% إيميل/محتوى، 15% أدوات." },
+      { name: "Monitor unit economics", name_ar: "تابع اقتصاديات الوحدة", detail: "Track per-order: AOV, COGS, shipping cost, fulfillment cost, return cost, ad cost (CAC). Contribution margin per order must be positive before scaling.", detail_ar: "تتبع لكل طلب: AOV، COGS، تكلفة الشحن، تكلفة التنفيذ، تكلفة الإرجاع، تكلفة الإعلان (CAC). هامش المساهمة لكل طلب لازم يبقى موجب قبل التوسع." },
+    ]
+  },
+  {
+    title: "Sustainability & Compliance", title_ar: "الاستدامة والامتثال",
+    subtitle: "Build sustainable practices and regulatory compliance into your operations from the start.",
+    subtitle_ar: "ابني ممارسات مستدامة وامتثال تنظيمي في عملياتك من البداية.",
+    why: "80% of consumers trust brands that work on sustainability. But sustainability without substance is worse than silence. Meanwhile, compliance (labeling, safety, tax) is non-negotiable—FTC actively enforces textile regulations.",
+    why_ar: "80% من المستهلكين بيثقوا في البراندات اللي بتشتغل على الاستدامة. بس الاستدامة من غير مضمون أوحش من السكوت. في نفس الوقت، الامتثال (اللصق، السلامة، الضرائب) مش قابل للتفاوض—الـ FTC بتنفذ لوائح المنسوجات بنشاط.",
+    tasks: [
+      { name: "Audit material sourcing", name_ar: "افحص مصادر الخامات", detail: "Evaluate fabric suppliers for environmental certifications (OEKO-TEX, GOTS, GRS). Document supply chain provenance.", detail_ar: "قيّم موردي الأقمشة لشهادات بيئية (OEKO-TEX, GOTS, GRS). وثّق أصل سلسلة التوريد." },
+      { name: "Minimize production waste", name_ar: "قلل هدر الإنتاج", detail: "Work with your manufacturer on marker efficiency (fabric cutting layout optimization). Typical waste is 15–20%; good markers reduce this to 10–12%.", detail_ar: "اشتغل مع مصنّعك على كفاءة الماركر (تحسين تخطيط قص القماش). الهدر النموذجي 15-20%؛ الماركرات الكويسة بتقلله لـ 10-12%." },
+      { name: "Choose sustainable packaging", name_ar: "اختار تغليف مستدام", detail: "Use recycled mailers (Noissue, EcoEnclose), FSC-certified paper, biodegradable poly bags. Cost difference: $0.10–$0.30/unit.", detail_ar: "استخدم مغلفات معاد تدويرها (Noissue, EcoEnclose)، ورق معتمد FSC، أكياس بولي قابلة للتحلل. فرق التكلفة: $0.10-$0.30/وحدة." },
+      { name: "Ensure FTC compliance", name_ar: "تأكد من امتثال FTC", detail: "Every garment label must include: fiber content (generic names, by weight, descending order), country of origin, manufacturer/brand identity, and care instructions.", detail_ar: "كل ليبل لازم يشمل: محتوى الألياف (أسماء عامة، بالوزن، ترتيب تنازلي)، بلد المنشأ، هوية المصنّع/البراند، وتعليمات العناية." },
+      { name: "Check flammability compliance", name_ar: "شيك على امتثال القابلية للاشتعال", detail: "The Flammable Fabrics Act applies to all clothing sold in the US. Verify with your manufacturer, especially for children's apparel.", detail_ar: "قانون الأقمشة القابلة للاشتعال بينطبق على كل الملابس المباعة في أمريكا. تحقق مع مصنّعك، خصوصاً لملابس الأطفال." },
+      { name: "Plan for textile regulations", name_ar: "خطط للوائح المنسوجات القادمة", detail: "Track emerging regulations: EPR laws, digital product passports (EU), Green Claims Directive. These will affect international sellers within 2–3 years.", detail_ar: "تتبع اللوائح الناشئة: قوانين EPR، جوازات المنتج الرقمية (الاتحاد الأوروبي)، توجيه الادعاءات الخضراء. دي هتأثر على البائعين الدوليين خلال 2-3 سنوات." },
+      { name: "Communicate sustainability honestly", name_ar: "تواصل عن الاستدامة بصدق", detail: "Share specific, verifiable actions rather than vague claims. Link to certifications. Update customers transparently.", detail_ar: "شارك إجراءات محددة وقابلة للتحقق بدل ادعاءات غامضة. حط لينكات للشهادات. حدّث العملاء بشفافية." },
+    ]
+  },
+  {
+    title: "Long-Term Growth & Scaling", title_ar: "النمو والتوسع طويل المدى",
+    subtitle: "Expand product lines, channels, and team once core operations are profitable and repeatable.",
+    subtitle_ar: "وسّع خطوط المنتجات والقنوات والفريق بعد ما العمليات الأساسية تبقى مربحة وقابلة للتكرار.",
+    why: "Scale only after proving the model: consistent sales, positive unit economics, manageable return rates, and operational stability. Premature scaling is the #2 startup killer.",
+    why_ar: "وسّع بس بعد ما تثبت النموذج: مبيعات متسقة، اقتصاديات وحدة إيجابية، معدلات إرجاع قابلة للإدارة، واستقرار تشغيلي. التوسع المبكر هو القاتل #2 للستارت أبات.",
+    tasks: [
+      { name: "Launch second capsule collection", name_ar: "أطلق تاني كابسول كولكشن", detail: "Plan 3–6 months after initial launch. Use sales data to inform: which categories to expand, which colorways performed, what price points resonated.", detail_ar: "خطط بعد 3-6 شهور من الإطلاق الأول. استخدم بيانات المبيعات: أي فئات توسّع، أي ألوان نجحت، أي أسعار لقيت صدى." },
+      { name: "Build ambassador program", name_ar: "ابني برنامج سفراء", detail: "Recruit 10–20 brand ambassadors (loyal customers + micro-influencers). Ambassador programs deliver $5.78 ROI per $1 invested.", detail_ar: "وظّف 10-20 سفير للبراند (عملاء مخلصين + ميكرو إنفلونسرز). برامج السفراء بتحقق $5.78 ROI لكل $1 استثمار." },
+      { name: "Explore wholesale partnerships", name_ar: "استكشف شراكات الجملة", detail: "Target 5–10 aligned boutiques. Prepare terms: net 30 payment, 50% of retail pricing, MOQs per style.", detail_ar: "استهدف 5-10 بوتيكات متوافقة. جهّز الشروط: دفع net 30، 50% من سعر التجزئة، MOQs لكل ستايل." },
+      { name: "Launch paid influencer campaigns", name_ar: "أطلق حملات مؤثرين مدفوعة", detail: "Graduate from gifting to paid partnerships with proven creators. Budget $500–$5,000 per influencer depending on reach.", detail_ar: "اتخرّج من الإهداء لشراكات مدفوعة مع صنّاع محتوى مثبتين. الميزانية $500-$5,000 لكل مؤثر حسب الوصول." },
+      { name: "Implement SEO & content marketing", name_ar: "طبّق SEO والتسويق بالمحتوى", detail: "Start a blog: styling guides, fabric education, behind-the-scenes. Target long-tail keywords. Pinterest SEO drives significant fashion traffic.", detail_ar: "ابدأ مدونة: أدلة تنسيق، تعليم عن الأقمشة، خلف الكواليس. استهدف كلمات مفتاحية طويلة. SEO بينتريست بيجيب ترافيك أزياء كبير." },
+      { name: "Consider international expansion", name_ar: "فكّر في التوسع الدولي", detail: "Start with markets sharing your language/culture. Evaluate: shipping costs, duties, local payment methods, sizing preferences.", detail_ar: "ابدأ بأسواق بتشارك لغتك/ثقافتك. قيّم: تكاليف الشحن، الرسوم، طرق الدفع المحلية، تفضيلات المقاسات." },
+      { name: "Build a team", name_ar: "ابني فريق", detail: "First hires: operations/fulfillment (at 30+ orders/day), part-time social media manager, customer service. Outsource: accounting, legal, specialized marketing.", detail_ar: "أول توظيفات: عمليات/تنفيذ (عند 30+ طلب/يوم)، مدير سوشيال بارت تايم، خدمة عملاء. اعمل outsource لـ: المحاسبة، القانوني، التسويق المتخصص." },
+      { name: "Plan for DTC profitability milestones", name_ar: "خطط لمحطات ربحية الـ DTC", detail: "Year 1: prove product-market fit and break even. Year 2: achieve profitability on DTC channel. Year 3: expand to multi-channel with positive unit economics.", detail_ar: "السنة 1: اثبت product-market fit وحقق التعادل. السنة 2: حقق الربحية على قناة DTC. السنة 3: توسّع لمتعدد القنوات باقتصاديات وحدة إيجابية." },
+    ]
+  },
+];
+
+// ── State ──
+const STORAGE_KEY = 'ynk-roadmap-progress';
+const THEME_KEY = 'ynk-roadmap-theme';
+const LANG_KEY = 'ynk-roadmap-lang';
+let checkedTasks = loadJSON(STORAGE_KEY, {});
+let currentLang = loadString(LANG_KEY, 'en');
+let currentTheme = loadString(THEME_KEY, 'dark');
+let allExpanded = false;
+let currentFilter = 'all';
+
+function loadJSON(key, fallback) { try { const r = localStorage.getItem(key); return r ? JSON.parse(r) : fallback; } catch { return fallback; } }
+function loadString(key, fallback) { return localStorage.getItem(key) || fallback; }
+function saveProgress() { localStorage.setItem(STORAGE_KEY, JSON.stringify(checkedTasks)); }
+
+function getTaskId(pi, ti) { return `p${pi}-t${ti}`; }
+function getTotalTasks() { return PHASES.reduce((s, p) => s + p.tasks.length, 0); }
+function getDoneTasks() { return Object.values(checkedTasks).filter(Boolean).length; }
+
+// ── i18n helpers ──
+const UI = {
+  en: { allPhases: 'All Phases', remaining: 'Remaining', completed: 'Completed', expandAll: 'Expand All', collapseAll: 'Collapse All', reset: 'Reset Progress', tasks: 'tasks', whyLabel: 'WHY IT MATTERS', learnMore: 'Learn more', collapse: 'Collapse', heroLabel: 'The Complete Roadmap', heroTitle: 'Fashion <span>Ecommerce</span><br>Checklist', heroDesc: '18 phases, 130+ tasks. From brand foundation to scaling. Track your progress, expand each task to learn what to do and why.', footer: 'Fashion Ecommerce Roadmap &middot; Research-backed checklist &middot; June 2026', langSwitch: 'عربي', themeLight: 'Light', themeDark: 'Dark' },
+  ar: { allPhases: 'كل المراحل', remaining: 'المتبقي', completed: 'المكتمل', expandAll: 'وسّع الكل', collapseAll: 'اقفل الكل', reset: 'إعادة ضبط', tasks: 'مهمة', whyLabel: 'ليه ده مهم', learnMore: 'اعرف أكتر', collapse: 'اقفل', heroLabel: 'الخريطة الكاملة', heroTitle: 'شيك ليست<br>التجارة الإلكترونية <span>للأزياء</span>', heroDesc: '18 مرحلة، أكتر من 130 مهمة. من أساس البراند للتوسع. تابع تقدمك، وسّع كل مهمة عشان تعرف تعمل إيه وليه.', footer: 'خريطة الأزياء والتجارة الإلكترونية &middot; يونيو 2026', langSwitch: 'English', themeLight: 'فاتح', themeDark: 'غامق' }
+};
+
+function t(key) { return UI[currentLang][key] || UI.en[key]; }
+function pf(field, phase) { return currentLang === 'ar' && phase[field + '_ar'] ? phase[field + '_ar'] : phase[field]; }
+function tf(field, task) { return currentLang === 'ar' && task[field + '_ar'] ? task[field + '_ar'] : task[field]; }
+
+// ── Theme ──
+function applyTheme(theme) {
+  currentTheme = theme;
+  localStorage.setItem(THEME_KEY, theme);
+  document.documentElement.classList.toggle('light', theme === 'light');
+  document.getElementById('themeLabel').textContent = theme === 'light' ? t('themeDark') : t('themeLight');
+  const icon = document.getElementById('themeIcon');
+  icon.innerHTML = theme === 'light'
+    ? '<circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/><line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/>'
+    : '<path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/>';
+}
+function toggleTheme() { applyTheme(currentTheme === 'dark' ? 'light' : 'dark'); }
+
+// ── Language ──
+function applyLang(lang) {
+  currentLang = lang;
+  localStorage.setItem(LANG_KEY, lang);
+  const html = document.documentElement;
+  html.setAttribute('lang', lang === 'ar' ? 'ar' : 'en');
+  html.setAttribute('dir', lang === 'ar' ? 'rtl' : 'ltr');
+  document.getElementById('langLabel').textContent = t('langSwitch');
+  document.getElementById('themeLabel').textContent = currentTheme === 'light' ? t('themeDark') : t('themeLight');
+  document.querySelector('.hero-label').innerHTML = t('heroLabel');
+  document.getElementById('heroTitle').innerHTML = t('heroTitle');
+  document.getElementById('heroDesc').textContent = t('heroDesc');
+  document.querySelector('.footer').innerHTML = t('footer');
+  renderControls();
+  renderAll();
+}
+function toggleLang() { applyLang(currentLang === 'en' ? 'ar' : 'en'); }
+
+// ── Progress bar ──
+function updateProgressBar() {
+  const total = getTotalTasks(), done = getDoneTasks();
+  const pct = total ? Math.round((done / total) * 100) : 0;
+  document.getElementById('doneCount').textContent = done;
+  document.getElementById('totalCount').textContent = total;
+  document.querySelector('.i18n').textContent = t('tasks');
+  document.getElementById('progressFill').style.width = pct + '%';
+  document.getElementById('progressPct').textContent = pct + '%';
+}
+
+function isPhaseCompleted(pi) { return PHASES[pi].tasks.every((_, ti) => checkedTasks[getTaskId(pi, ti)]); }
+function getPhaseProgress(pi) { const d = PHASES[pi].tasks.filter((_, ti) => checkedTasks[getTaskId(pi, ti)]).length; return `${d}/${PHASES[pi].tasks.length}`; }
+
+function toggleTask(pi, ti) { const id = getTaskId(pi, ti); checkedTasks[id] = !checkedTasks[id]; saveProgress(); renderAll(); }
+function togglePhase(pi) { document.getElementById(`phase-${pi}`).classList.toggle('open'); }
+function toggleTaskDetail(pi, ti, e) {
+  e.stopPropagation();
+  const el = document.getElementById(`task-${pi}-${ti}`);
+  el.classList.toggle('expanded');
+  el.querySelector('.task-expand-btn').textContent = el.classList.contains('expanded') ? t('collapse') : t('learnMore');
+}
+
+function toggleAllPhases() {
+  allExpanded = !allExpanded;
+  PHASES.forEach((_, pi) => { const el = document.getElementById(`phase-${pi}`); if (allExpanded) el.classList.add('open'); else el.classList.remove('open'); });
+  renderControls();
+}
+
+function filterPhases(filter) {
+  currentFilter = filter;
+  renderControls();
+  PHASES.forEach((_, pi) => {
+    const el = document.getElementById(`phase-${pi}`);
+    const c = isPhaseCompleted(pi);
+    el.style.display = filter === 'all' ? '' : filter === 'completed' ? (c ? '' : 'none') : (c ? 'none' : '');
+  });
+}
+
+function resetProgress() { if (!confirm(currentLang === 'ar' ? 'إعادة ضبط كل التقدم؟ مش هينفع ترجعه.' : 'Reset all progress? This cannot be undone.')) return; checkedTasks = {}; saveProgress(); renderAll(); }
+
+function renderControls() {
+  document.getElementById('controlsBar').innerHTML = `
+    <button class="ctrl-btn ${currentFilter==='all'?'active':''}" onclick="filterPhases('all')">${t('allPhases')}</button>
+    <button class="ctrl-btn ${currentFilter==='pending'?'active':''}" onclick="filterPhases('pending')">${t('remaining')}</button>
+    <button class="ctrl-btn ${currentFilter==='completed'?'active':''}" onclick="filterPhases('completed')">${t('completed')}</button>
+    <button class="ctrl-btn" onclick="toggleAllPhases()">${allExpanded ? t('collapseAll') : t('expandAll')}</button>
+    <button class="ctrl-btn danger" onclick="resetProgress()">${t('reset')}</button>
+  `;
+}
+
+function renderAll() {
+  const container = document.getElementById('phasesContainer');
+  const openStates = {}, expandedTasks = {};
+  PHASES.forEach((_, pi) => { const el = document.getElementById(`phase-${pi}`); if (el) openStates[pi] = el.classList.contains('open'); PHASES[pi].tasks.forEach((_, ti) => { const tel = document.getElementById(`task-${pi}-${ti}`); if (tel) expandedTasks[`${pi}-${ti}`] = tel.classList.contains('expanded'); }); });
+
+  container.innerHTML = PHASES.map((phase, pi) => {
+    const completed = isPhaseCompleted(pi), isOpen = openStates[pi] || false;
+    const vis = currentFilter === 'completed' && !completed ? 'display:none' : currentFilter === 'pending' && completed ? 'display:none' : '';
+    return `
+      <div class="phase ${completed?'completed':''} ${isOpen?'open':''}" id="phase-${pi}" style="${vis}">
+        <div class="phase-header" onclick="togglePhase(${pi})">
+          <div class="phase-number">${String(pi+1).padStart(2,'0')}</div>
+          <div class="phase-info">
+            <div class="phase-title">${pf('title', phase)}</div>
+            <div class="phase-subtitle">${pf('subtitle', phase)}</div>
+          </div>
+          <div class="phase-progress-badge">${getPhaseProgress(pi)}</div>
+          <svg class="phase-chevron" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 9l6 6 6-6"/></svg>
+        </div>
+        <div class="phase-body"><div class="phase-body-inner">
+          <div class="why-box">
+            <div class="why-label">${t('whyLabel')}</div>
+            <div class="why-text">${pf('why', phase)}</div>
+          </div>
+          ${phase.tasks.map((task, ti) => {
+            const id = getTaskId(pi,ti), done = checkedTasks[id], exp = expandedTasks[`${pi}-${ti}`]||false;
+            return `<div class="task ${done?'done':''} ${exp?'expanded':''}" id="task-${pi}-${ti}">
+              <div class="task-header">
+                <div class="checkbox" onclick="event.stopPropagation();toggleTask(${pi},${ti})">
+                  <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="var(--checkbox-done-stroke)" stroke-width="3"><path d="M5 13l4 4L19 7"/></svg>
+                </div>
+                <div class="task-name" onclick="toggleTask(${pi},${ti})">${tf('name', task)}</div>
+                <button class="task-expand-btn" onclick="toggleTaskDetail(${pi},${ti},event)">${exp?t('collapse'):t('learnMore')}</button>
+              </div>
+              <div class="task-detail"><div class="task-detail-inner">${tf('detail', task)}</div></div>
+            </div>`;
+          }).join('')}
+        </div></div>
+      </div>`;
+  }).join('');
+  updateProgressBar();
+}
+
+// ── Init ──
+applyTheme(currentTheme);
+applyLang(currentLang);
+</script>
+</body>
+</html>
